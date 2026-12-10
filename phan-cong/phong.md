@@ -75,3 +75,43 @@
 - Chuẩn bị số liệu **Slide 3 (Điểm yếu → Hành động → Kết quả cải thiện vòng 2 trước/sau)** gửi **Tiến** ghép `present.pdf`.
 - Làm **Exit Ticket** cá nhân (3 câu).
 - Push branch `feat/audit-phong` và mở PR về `main`.
+
+---
+
+## 3. Gói 6 frame được chia từ `Data-VF.zip` (phần việc `L4` · `sequence_04`)
+
+> `SHA256` danh sách 30 frame toàn nhóm: `8ded3676e855b847001545205b205eb5ab9c10e0bdc6a369200ee16f19e12e29`
+> *(Lưu ý: `Data-VF.zip` có đặt mật khẩu giải nén của Coach; giải nén xong vào `data/Data-VF` trước khi chạy lệnh.)*
+
+| Mã frame | Tệp LiDAR `.bin` tương ứng |
+| :---: | --- |
+| `s04f05` | `sequence_04/lidar/1616617916000.bin` |
+| `s04f15` | `sequence_04/lidar/1616617927000.bin` |
+| `s04f25` | `sequence_04/lidar/1616617937001.bin` |
+| `s04f35` | `sequence_04/lidar/1616617947000.bin` |
+| `s04f45` | `sequence_04/lidar/1616617957001.bin` |
+| `s04f55` | `sequence_04/lidar/1616617967000.bin` |
+
+### Nội dung file `frames_L4.txt` (tạo trong repo Day 14 để dựng task & chạy PointPillars)
+
+```text
+s04f05
+s04f15
+s04f25
+s04f35
+s04f45
+s04f55
+```
+
+### Lệnh dựng task CVAT 3D & nạp pre-label cho `L4`
+
+```sh
+# 1. Tại thư mục repo Day 14:
+python scripts/vf_cvat.py prelabel --student DAY24-NhomABCDE-L4 --task A --data "DUONG_DAN_DATA_VF" --frames frames_L4.txt --host http://localhost:8080 --user TEN_DANG_NHAP
+python scripts/pp_prelabel.py --data "DUONG_DAN_DATA_VF" --frames frames_L4.txt --out local/pp_L4.json
+
+# 2. Chép local/pp_L4.json sang repo Day 24 rồi chạy:
+python scripts/prelabel.py to-csv local/pp_L4.json --out local/pre_L4.csv
+python scripts/prelabel.py push local/pre_L4.csv --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L4>
+python scripts/export_snapshot.py --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L4> --out ket-qua/snapshots/r0_L4.csv
+```
