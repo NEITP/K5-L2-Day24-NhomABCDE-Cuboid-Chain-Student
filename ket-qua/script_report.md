@@ -6,13 +6,13 @@
 
 | Luật | Mã | Điều kiện gắn cờ |
 | --- | --- | --- |
-| R_DAY | E2 | Đáy cách mặt đất ước lượng hơn 0,30 m |
+| R_DAY | E2 | Đáy cách mặt đất ước lượng hơn 0,30 m sau khi lọc nhiễu thấp dưới nền VF |
 | R_SIZE | E3 | Kích thước vượt khoảng lớp với dung sai 15% |
 | R_PTS | E6 | Dưới 5 điểm LiDAR trong hộp |
 | R_OVERLAP | E6 | IoU mặt bằng lớn hơn 0,30 và các hộp giao nhau theo trục z |
 | R_GROUND_GHOST | E6 | Ít nhất 12 điểm và hơn 85% điểm cách mặt đất ước lượng tối đa 0,15 m |
-| R_YAW_ALIGN | E1 | Car, Truck hoặc Bus ít che khuất, ít nhất 20 điểm trên nền, trục PCA lệch hơn 30° |
-| R_CENTER_SHIFT | E7 | Ít nhất 20 điểm trên nền, hộp ít che khuất và trung vị XY lệch tâm hơn 0,45 m |
+| R_YAW_ALIGN | E1 | Car, Truck hoặc Bus ít che khuất, ít nhất 20 điểm trên nền, cụm điểm phủ ≥50% hai chiều và trục PCA lệch hơn 30° |
+| R_CENTER_SHIFT | E7 | Ít nhất 10 điểm trong hộp ít che khuất, độ phủ ≥50% hai chiều và trung điểm dải phân vị 5%–95% lệch tâm hơn 0,30 m |
 
 PCA cho biết trục của cụm điểm. Cần đối chiếu camera để biết đầu và đuôi vật.
 
@@ -85,3 +85,29 @@ Chi phí sửa L2 theo công thức đề bài là 19,0 đơn vị so với 60 �
 
 - [Cờ trên prelabel L2](flags_L2_r0.csv) được tạo lại từ `r0_L2.csv` với ID CVAT. Script trả 97 cờ trên 82 hộp.
 - [Cờ trên bản K2](flags_L2_r1_K2.csv) gồm 65 cờ trên 58 hộp trong phạm vi. Hai hộp ngoài 50 m nằm trong snapshot nhưng nằm ngoài phạm vi kiểm của script.
+
+## Đối chiếu phản hồi của Quý và Phong
+
+Chạy lại trên cùng `r1_L2_K2.csv` gồm 60 hộp, trong đó 58 hộp nằm trong phạm vi 50 m. Bảng dùng cặp frame và ID để đối chiếu danh sách cờ trước và sau thay đổi.
+
+| Luật | Trước | Sau | Kết quả đối chiếu |
+| --- | ---: | ---: | --- |
+| R_DAY · E2 | 11 | 10 | Giữ đúng 10 ID trong phản hồi và loại cờ nhầm ở `s02f35/4467`. |
+| R_YAW_ALIGN · E1 | 4 | 0 | Loại cả 4 cờ trục PCA mà người kiểm đánh giá là nhầm. |
+| R_CENTER_SHIFT · E7 | 48 | 26 | Loại 22 cờ. 26 cờ còn lại đều thuộc danh sách 48 cờ được đánh giá là nhầm. |
+| R_SIZE · E3 | 2 | 2 | `s02f05/4465` được xác nhận thiếu dài. `s02f15/4466` là xe điện đỗ trống cần bỏ nhãn Cyclist. |
+| **Tổng** | **65** | **38** | **Bớt 27 cờ, không phát sinh ID mới theo từng luật.** |
+
+Ở `s02f35/4467`, ước lượng nền cũ bị kéo xuống −13,179 m bởi 35/526 điểm rất thấp trong vùng tìm nền. Lọc các điểm có `z ≤ −4 m` trước khi tính phân vị cho nền −1,818 m và sai lệch đáy **+0,033 m**. Vì vậy ca này không cần hạ hộp. Cả 10 cờ E2 được giữ có ID `4436, 4440, 4443, 4428, 4379, 4380, 4386, 4408, 4468, 4451`.
+
+E7 dùng trung điểm phân vị 5%–95% theo trục dài/rộng của hộp, với tối thiểu 10 điểm, độ phủ ≥50% mỗi chiều và ngưỡng lệch tâm >0,30 m. R_YAW_ALIGN cũng kiểm độ phủ trước PCA. PCA suy ra trục, còn trường hợp đảo đầu 180° cần nhìn ảnh camera. Kết quả lọc trên L2 là phép đối chiếu với ghi chú của người kiểm, chưa phải số recall/precision chính thức toàn nhóm.
+
+### Việc chỉnh nhãn được ghi trong phản hồi
+
+- **Xóa 4 hộp.** `s02f05/4463` (59,9 m) và `s02f05/4464` (52,8 m) ngoài phạm vi. `s02f15/4466` là xe điện đỗ trống. `s02f15/4449` là hộp ma ở tán cây theo người kiểm.
+- **E1 nặng.** `s02f05/4395` xoay yaw từ khoảng 265° sang 85° theo hướng đầu xe trên ảnh.
+- **E3.** `s02f05/4465` là Cyclist. Chiều dài đề xuất từ 1,25 m lên 1,72 m.
+- **E5.** Hai ca nặng ở `s02f35` là người đi xe tay ga (21,3 m, khoảng 120 điểm) và người áo đen (27,6 m, khoảng 32 điểm). Bảy ca chính gồm một xe máy áo đỏ ở `s02f05`, ba vật ở `s02f15`, xe phía sau hộp 4428 ở `s02f25` và hai MPV trắng sau Audi ở `s02f45` và `s02f55`.
+- **E8.** Phản hồi ghi đã bật che khuất cho 21 hộp. Bản lưu đọc lại từ Task #39 có 60 hộp, tất cả vẫn mang `occluded=0`. Cần snapshot có các sửa đổi đã lưu hoặc danh sách ID để nối từng ca. Tọa độ và kích thước đầy đủ của các vật E5 cũng cần lấy từ bản người kiểm đã chỉnh.
+
+[Tệp cờ sau thay đổi](flags_L2_r1_K2_sau_phan_hoi.csv). Đã chạy 19 kiểm thử, gồm 4 ca hồi quy cho nhiễu nền, lệch tâm và độ phủ khi đo yaw.

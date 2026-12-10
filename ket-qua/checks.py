@@ -16,6 +16,8 @@ import sys
 import numpy as np
 
 FIELDS = "frame,id,class,x,y,z,l,w,h,yaw,occluded".split(",")
+VF_GROUND_Z_MIN = -4.0
+MIN_FOOTPRINT_COVERAGE = 0.5
 SIZES = {
     "Car": ((3.8, 5.3), (1.7, 2.1), (1.4, 2.1)),
     "Truck": ((2.0, 16.0), (1.5, 2.6), (0.8, 4.1)),
@@ -45,7 +47,10 @@ class Context:
     def ground_z(self, box):
         u, v = self.footprint(box)
         l, w = box["l"] / 2, box["w"] / 2
-        z = self.points[(u <= l + 4) & (v <= w + 4) & ((u > l) | (v > w)), 2]
+        z = self.points[:, 2]
+        near_box = (u <= l + 4) & (v <= w + 4) & ((u > l) | (v > w))
+        # VF can contain clusters of returns well below the road in LiDAR coordinates.
+        z = z[near_box & (z > VF_GROUND_Z_MIN) & np.isfinite(z)]
         if len(z) < 12:
             return None
         ground = float(np.percentile(z, 5))
@@ -152,11 +157,21 @@ def _above_ground_points(box, ctx):
     return points[points[:, 2] > ground + 0.15]
 
 
+def _covered_footprint(box, xy):
+    dx, dy = (xy - [box["x"], box["y"]]).T
+    c, s = math.cos(box["yaw"]), math.sin(box["yaw"])
+    local_xy = np.column_stack((c * dx + s * dy, -s * dx + c * dy))
+    low, high = np.percentile(local_xy, (5, 95), axis=0)
+    if np.any(high - low < MIN_FOOTPRINT_COVERAGE * np.array([box["l"], box["w"]])):
+        return None
+    return low, high
+
+
 def rule_yaw_align(box, ctx):
     if box["cls"] not in {"Car", "Truck", "Bus"} or box["occluded"]:
         return []
     xy = _above_ground_points(box, ctx)[:, :2]
-    if len(xy) < 20:
+    if len(xy) < 20 or _covered_footprint(box, xy) is None:
         return []
     eigvals, eigvecs = np.linalg.eigh(np.cov(xy, rowvar=False))
     if eigvals[1] < 0.1 or eigvals[1] < 2 * eigvals[0]:
@@ -167,13 +182,16 @@ def rule_yaw_align(box, ctx):
 
 
 def rule_center_shift(box, ctx):
-    if box["occluded"]:
+    if box.get("occluded"):
         return []
-    xy = _above_ground_points(box, ctx)[:, :2]
-    if len(xy) < 20:
+    xy = ctx.points_in_box(box)[:, :2]
+    if len(xy) < 10:
         return []
-    offset = np.median(xy, axis=0) - [box["x"], box["y"]]
-    return ["E7"] if np.linalg.norm(offset) > 0.45 else []
+    bounds = _covered_footprint(box, xy)
+    if bounds is None:
+        return []
+    low, high = bounds
+    return ["E7"] if np.linalg.norm((low + high) / 2) > 0.30 else []
 
 
 def load_snapshot(path):
