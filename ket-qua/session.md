@@ -2,21 +2,22 @@
 
 - **Mã nhóm:** NhomABCDE
 - **Lớp:** K5-L2
-- **Ngày thực hành:** `[TODO: YYYY-MM-DD]`
-- **SEED (Coach cấp):** `[TODO]`
-- **SHA256 danh sách frame (`session.py` in ra):** `[TODO]`
+- **Ngày thực hành:** `2026-12-10`
+- **Nguồn dữ liệu:** `Data-VF.zip` (`sequence_01`–`sequence_05`, 60 frame LiDAR + 7 camera `cam01/03/05/06/07/08/09` mỗi sequence)
+- **Quy tắc chọn frame / SEED:** Chọn đều 6 frame cách nhau 10 bước (`f05, f15, f25, f35, f45, f55`) cho từng sequence `01..05` *(nếu Coach cấp `frames.txt` + SEED riêng đầu buổi, thay `local/frames.txt` và chạy lại `session.py`)*
+- **SHA256 danh sách frame (`session.py`):** `8ded3676e855b847001545205b205eb5ab9c10e0bdc6a369200ee16f19e12e29`
 - **Cấu hình PointPillars chung (`best_config.json`):** `[TODO: mặc định / tên cấu hình & lý do chọn]`
 - **Đơn đổi yêu cầu từ Coach (16:25):** `[TODO: Đơn A / Đơn B]`
 
-## 1. Bảng phần việc & Task ID CVAT (Vòng 1)
+## 1. Bảng phần việc & Task ID CVAT (Vòng 1 · `schedule.csv`)
 
-| Phần việc | 6 mã frame | Tác giả (`T`) | `K1` (vòng 1) | `K2` (vòng 1) | CVAT Task ID | Số hộp `r0` |
-| --- | --- | --- | --- | --- | --- | ---: |
-| L1 | `[TODO]` | Tien | Vinh | Quy | `[TODO]` | `[TODO]` |
-| L2 | `[TODO]` | Vinh | Quy | Phong | `[TODO]` | `[TODO]` |
-| L3 | `[TODO]` | Quy | Phong | Khoa | `[TODO]` | `[TODO]` |
-| L4 | `[TODO]` | Phong | Khoa | Tien | `[TODO]` | `[TODO]` |
-| L5 | `[TODO]` | Khoa | Tien | Vinh | `[TODO]` | `[TODO]` |
+| Phần việc | Sequence | 6 mã frame | Tác giả (`T`) | `K1` (vòng 1) | `K2` (vòng 1) | CVAT Task ID | Số hộp `r0` |
+| --- | --- | --- | --- | --- | --- | --- | ---: |
+| L1 | `sequence_01` | `s01f05 s01f15 s01f25 s01f35 s01f45 s01f55` | Tien | Vinh | Quy | `[TODO]` | `[TODO]` |
+| L2 | `sequence_02` | `s02f05 s02f15 s02f25 s02f35 s02f45 s02f55` | Vinh | Quy | Phong | `[TODO]` | `[TODO]` |
+| L3 | `sequence_03` | `s03f05 s03f15 s03f25 s03f35 s03f45 s03f55` | Quy | Phong | Khoa | `[TODO]` | `[TODO]` |
+| L4 | `sequence_04` | `s04f05 s04f15 s04f25 s04f35 s04f45 s04f55` | Phong | Khoa | Tien | `[TODO]` | `[TODO]` |
+| L5 | `sequence_05` | `s05f05 s05f15 s05f25 s05f35 s05f45 s05f55` | Khoa | Tien | Vinh | `[TODO]` | `[TODO]` |
 
 ## 2. Cập nhật lịch chuyền Vòng 2 (`schedule_r2.csv`)
 

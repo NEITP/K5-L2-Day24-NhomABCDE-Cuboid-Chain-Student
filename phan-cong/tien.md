@@ -91,3 +91,43 @@
    git diff --cached --name-only
    ```
    *(Kiểm tra chắc chắn KHÔNG có file `.bin`, `.pcd`, ảnh camera, `ket-qua/bev/`, hay dữ liệu Gold trong danh sách commit.)*
+
+---
+
+## 3. Gói 6 frame được chia từ `Data-VF.zip` (phần việc `L1` · `sequence_01`)
+
+> `SHA256` danh sách 30 frame toàn nhóm: `8ded3676e855b847001545205b205eb5ab9c10e0bdc6a369200ee16f19e12e29`
+> *(Lưu ý: `Data-VF.zip` có đặt mật khẩu giải nén của Coach; giải nén xong vào `data/Data-VF` trước khi chạy lệnh.)*
+
+| Mã frame | Tệp LiDAR `.bin` tương ứng |
+| :---: | --- |
+| `s01f05` | `sequence_01/lidar/1616442586799.bin` |
+| `s01f15` | `sequence_01/lidar/1616442596800.bin` |
+| `s01f25` | `sequence_01/lidar/1616442606800.bin` |
+| `s01f35` | `sequence_01/lidar/1616442616800.bin` |
+| `s01f45` | `sequence_01/lidar/1616442626800.bin` |
+| `s01f55` | `sequence_01/lidar/1616442636800.bin` |
+
+### Nội dung file `frames_L1.txt` (tạo trong repo Day 14 để dựng task & chạy PointPillars)
+
+```text
+s01f05
+s01f15
+s01f25
+s01f35
+s01f45
+s01f55
+```
+
+### Lệnh dựng task CVAT 3D & nạp pre-label cho `L1`
+
+```sh
+# 1. Tại thư mục repo Day 14:
+python scripts/vf_cvat.py prelabel --student DAY24-NhomABCDE-L1 --task A --data "DUONG_DAN_DATA_VF" --frames frames_L1.txt --host http://localhost:8080 --user TEN_DANG_NHAP
+python scripts/pp_prelabel.py --data "DUONG_DAN_DATA_VF" --frames frames_L1.txt --out local/pp_L1.json
+
+# 2. Chép local/pp_L1.json sang repo Day 24 rồi chạy:
+python scripts/prelabel.py to-csv local/pp_L1.json --out local/pre_L1.csv
+python scripts/prelabel.py push local/pre_L1.csv --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L1>
+python scripts/export_snapshot.py --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L1> --out ket-qua/snapshots/r0_L1.csv
+```
