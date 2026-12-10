@@ -1,0 +1,93 @@
+# Phân công nhiệm vụ · Đinh Quốc Tiến (LEAD · Điều phối & Hồ sơ)
+
+- **Thành viên:** Đinh Quốc Tiến (`2A202603028`) · Bí danh dùng trong lịch/audit: `Tien`
+- **Branch làm việc:** `feat/hoso-tien`
+- **Vai phụ trách cả buổi:** **LEAD · Điều phối dây chuyền, quản lý hồ sơ, lịch chuyền & tổng hợp nộp bài**
+- **Phần việc gán nhãn:**
+  - Tác giả (**T**): **L1** (6 frame đầu tiên · CVAT task đặt trên máy Tiến)
+  - Vòng 1: kiểm **L5** (`K1`, trên máy Khoa) · kiểm **L4** (`K2`, trên máy Phong)
+  - Vòng 2: kiểm **L4** (`K1`, trên máy Phong) · kiểm **L5** (`K2`, trên máy Khoa)
+
+---
+
+## 1. Tệp thuộc quyền quản lý trên branch `feat/hoso-tien`
+
+- `ket-qua/TEAM.md` (đã điền sẵn khung nhóm 5 người — chỉ cần bổ sung mã nhóm, lớp và mục tiêu cá nhân)
+- `ket-qua/session.md` (điền mã nhóm, SEED, `SHA256` danh sách frame, task ID `L1–L5`)
+- `ket-qua/schedule.csv` và `ket-qua/schedule_r2.csv` (sinh tự động bằng `scripts/session.py`)
+- `ket-qua/snapshots/r0_L1.csv`, `r1_L1_{T,K1,K2}.csv`, `r2_L1_{T,K1,K2}.csv` (7 snapshot phần việc L1)
+- `ket-qua/gold_report.md` (điền số từ bảng Gold Coach chiếu ở T8 + 3 nhận xét có số)
+- `ket-qua/present.pdf` (ghép đủ 5 slide từ cả nhóm — **chỉ bảng/biểu đồ/sơ đồ, KHÔNG chèn ảnh camera/CVAT/BEV**)
+
+---
+
+## 2. Quy trình thực hiện từng chặng (240 phút)
+
+### Trước buổi / 14:00–14:10 · Mở phiên & chia lịch
+1. Checkout branch:
+   ```sh
+   git fetch origin
+   git checkout feat/hoso-tien
+   ```
+2. Kiểm tra môi trường & CVAT local (cài `cvat-sdk` khớp 2 số đầu với server):
+   ```sh
+   python check_setup.py --cvat-url http://localhost:8080 --cvat-user TEN_DANG_NHAP --data-vf "DUONG_DAN_DATA_VF"
+   ```
+3. Nhận 30 frame + SEED từ Coach, lưu nguyên thứ tự vào `local/frames.txt` (không commit thư mục `local/`), chạy:
+   ```sh
+   python scripts/session.py local/frames.txt Tien Vinh Quy Phong Khoa --out ket-qua/schedule.csv
+   ```
+4. Ghi `SHA256`, mã nhóm, SEED vào `ket-qua/session.md`, hoàn thiện mã nhóm/lớp ở `ket-qua/TEAM.md`, rồi merge sớm `schedule.csv` lên `main` để cả nhóm pull về tách 6 frame.
+
+### T1–T2 (14:10–14:45) · Chốt cấu hình & Pre-label L1
+1. Thống nhất chọn **1 file `best_config.json` chung** cho cả 5 người từ Day 14.
+2. Tách 6 frame của `L1` từ `schedule.csv` → `frames_L1.txt` ở repo Day 14, tạo task CVAT 3D (nếu chưa có) và chạy PointPillars:
+   ```sh
+   # Chạy từ thư mục repo Day 14:
+   python scripts/vf_cvat.py prelabel --student DAY24-NhomABCDE-L1 --task A --data "DUONG_DAN_DATA_VF" --frames frames_L1.txt --host http://localhost:8080 --user TEN_DANG_NHAP
+   python scripts/pp_prelabel.py --data "DUONG_DAN_DATA_VF" --frames frames_L1.txt --out local/pp_L1.json
+   ```
+3. Chép `pp_L1.json` vào `local/pp_L1.json` của repo Day 24, đẩy vào task trống và xuất `r0_L1.csv`:
+   ```sh
+   python scripts/prelabel.py to-csv local/pp_L1.json --out local/pre_L1.csv
+   python scripts/prelabel.py push local/pre_L1.csv --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L1>
+   python scripts/export_snapshot.py --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L1> --out ket-qua/snapshots/r0_L1.csv
+   ```
+
+### T3 (14:45–15:30) · Dây chuyền vòng 1 (3 lượt × 15′)
+- **Lượt 1 (T · L1):** Sửa pre-label L1 trên máy mình theo `guideline_v0.md` (dạng **Shape**) → xuất `ket-qua/snapshots/r1_L1_T.csv`.
+- **Lượt 2 (K1 · L5):** Sang máy **Khoa** kiểm L5, sửa lỗi, gửi dòng lỗi (`round=1, lat=L5, luot=2, nguon_loi=T/PL`) cho **Phong** → xuất `r1_L5_K1.csv` trên máy Khoa.
+- **Lượt 3 (K2 · L4):** Sang máy **Phong** kiểm L4 (bắt cả lỗi K1 của Khoa nếu có), gửi dòng lỗi (`round=1, lat=L4, luot=3, nguon_loi=T/K1/PL`) cho **Phong** → xuất `r1_L4_K2.csv` trên máy Phong.
+- Cuối vòng 1 (15:30): gom PR 5 branch về `main` và chạy:
+  ```sh
+  python -m labkit --checkpoint round-1
+  ```
+
+### T4–T5 (15:30–16:30) · Điểm yếu & Đổi yêu cầu vòng 2
+- Đọc bảng lỗi của mình từ **Phong** (`member_report_v0.md`), tự chốt **1 điểm yếu có số + 1 hành động đo được + mục tiêu vòng 2**.
+- Lúc 16:25 nhận Đơn đổi yêu cầu (Đơn A/B) từ Coach, sinh lịch vòng 2 và cập nhật `session.md`:
+  ```sh
+  python scripts/session.py local/frames.txt Tien Vinh Quy Phong Khoa --round 2 --out ket-qua/schedule_r2.csv
+  ```
+
+### T6 (16:30–17:10) · Dây chuyền vòng 2 có cổng QC
+- **Bắt buộc chạy `checks.py` trước khi chuyền tay:**
+  ```sh
+  python ket-qua/checks.py ket-qua/snapshots/r2_L1_T.csv --data-vf "DUONG_DAN_DATA_VF" --out ket-qua/flags.csv
+  ```
+- **Lượt 1 (T · L1):** Sửa theo `guideline_v1.md`, xử lý hết cờ QC (hoặc ghi lý do giữ lại) → xuất `r2_L1_T.csv`.
+- **Lượt 2 (K1 · L4):** Sang máy **Phong** kiểm L4, gửi audit (có cột `co_bi_script_co`) cho Phong → xuất `r2_L4_K1.csv`.
+- **Lượt 3 (K2 · L5):** Sang máy **Khoa** kiểm L5, gửi audit cho Phong → xuất `r2_L5_K2.csv`.
+
+### T7–T9 (17:10–18:00) · QC 5, Gold, Trình bày & Nộp bài
+1. Merge branch của cả nhóm sau T7, chạy `python -m labkit --checkpoint qc`.
+2. Sau khi Coach mở Gold ẩn (T8), cùng **Khoa** điền `ket-qua/gold_report.md` (đủ bảng số + 3 nhận xét có số).
+3. Phụ trách nội dung **Slide 2 (Dây chuyền & phân vai)** và ghép đủ **5 slide** thành `ket-qua/present.pdf` (không chèn ảnh camera/CVAT/BEV).
+4. Làm **Exit Ticket** cá nhân (3 câu ở mục 12 `docs/lab-day24.html`).
+5. Chạy kiểm tra cuối và soát file sạch trước khi push `main` & nộp link fork lên LMS trước **23:59 (UTC+7)**:
+   ```sh
+   python -m labkit --checkpoint submit
+   git add -- ket-qua/
+   git diff --cached --name-only
+   ```
+   *(Kiểm tra chắc chắn KHÔNG có file `.bin`, `.pcd`, ảnh camera, `ket-qua/bev/`, hay dữ liệu Gold trong danh sách commit.)*
