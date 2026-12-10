@@ -64,3 +64,7 @@ R_CENTER_SHIFT tạo 206/228 cờ, R_YAW_ALIGN tạo 9, R_DAY tạo 11 và R_SIZ
 Đối chiếu các nhánh nhóm ở các mốc trên cho thấy còn thiếu bản tác giả L3, các bản K1 để đánh giá vòng 1 và các dòng audit đã xác nhận. Chưa tính recall hoặc precision chính thức. Vòng 2 cần guideline đã duyệt và các snapshot theo lịch vòng 2. Dùng nhật ký do thành viên kiểm thực tế xác nhận khi nối theo `frame`, `box_id`, `luot` và `ma_loi`.
 
 Đã chạy lại bộ kiểm thử của repo ở chế độ UTF-8 và đạt 15/15.
+
+### Snapshot K1 của L2
+
+Vinh xác nhận Quý đã đồng ý với lượt K1. Đã xuất bản hiện tại của CVAT Task #39 thành `r1_L2_K1.csv`. So sánh với `r1_L2_T.csv` cho 60 hộp trên 6 frame, 0 thêm, 0 xóa và 0 chỉnh theo ID, lớp, tọa độ, kích thước, hướng và cờ che khuất. Audit lỗi của người kiểm chưa có trên nhánh nhóm. Bản K1 là đầu vào chuyển Phong kiểm K2.
