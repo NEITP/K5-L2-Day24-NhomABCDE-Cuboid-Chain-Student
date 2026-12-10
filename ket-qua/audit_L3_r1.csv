@@ -1,0 +1,7 @@
+round,lat,frame,box_id,class,tac_gia,nguoi_kiem,luot,ma_loi,muc,da_sua,nguon_loi,ghi_chu
+1,L3,s03f35,3044,Car,Quy,Phong,2,E6,chinh,co,T,"[R-ABCDE-06/ĐX-01] Hộp ma mặt đường (r=41,0 m, 11 điểm LiDAR nhưng 10/11 điểm = 90,9% nằm sát mặt nhựa <= ground_z+0,22 m, p90=0,004 m, không có xe trên camera); Phong (K1) kiểm tra và xóa bỏ E6"
+1,L3,s03f05,3003,Car,Quy,Phong,2,E2,chinh,co,T,"[R-ABCDE-01] Đáy hộp lơ lửng +0,360 m > 0,30 m (bottom=-1,614 m, ground_z=-1,974 m, r=21,4 m, bị R_DAY gắn cờ); Phong (K1) hạ z -0,622->-0,972 m về sát mặt đường (gap +0,010 m, 348->403 điểm)"
+1,L3,s03f15,3023,Cyclist,Quy,Phong,2,E2,chinh,co,T,"[R-ABCDE-01] Đáy hộp lơ lửng +0,330 m > 0,30 m (bottom=-1,342 m, ground_z=-1,672 m, r=22,3 m, bị R_DAY gắn cờ); Phong (K1) hạ z -0,370->-0,690 m về sát mặt đường (gap +0,010 m)"
+1,L3,s03f55,3066,Car,Quy,Phong,2,E8,nhe,co,PL,"[R-ABCDE-04] Xe bị che khuất ~35% phía sau SUV #3061 trên cam03 (r=22,2 m) nhưng giữ occluded=0 từ pre-label; Phong (K1) bật occluded=1"
+1,L3,s03f05,3011,Car,Quy,Khoa,3,E2,chinh,co,T,"[R-ABCDE-01] Đáy hộp còn lơ lửng +0,320 m > 0,30 m (bottom=-1,537 m, ground_z=-1,857 m, r=16,2 m, bị R_DAY gắn cờ, sót qua K1); Khoa (K2) hạ z -0,557->-0,867 m (gap +0,010 m, 526->547 điểm)"
+1,L3,s03f15,3016,Car,Quy,Khoa,3,E8,nhe,co,PL,"[R-ABCDE-04] Xe bị che khuất ~25% góc dưới trái bởi xe tải #3019 trên cam03 (r=16,3 m), giữ occluded=0 từ pre-label và sót qua K1; Khoa (K2) bật occluded=1"

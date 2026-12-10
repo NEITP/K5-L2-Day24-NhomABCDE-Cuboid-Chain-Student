@@ -1,0 +1,3 @@
+round,lat,frame,box_id,class,tac_gia,nguoi_kiem,luot,ma_loi,muc,da_sua,nguon_loi,ghi_chu,co_bi_script_co
+2,L3,s03f05,3005,Car,Quy,Khoa,2,E8,nhe,co,T,"[R-ABCDE-04] Phần đầu phải của xe bị #3004 che khuất ~22% trên cam09 (r=12,4 m) nhưng T tắt nhầm occluded=1->0 khi cập nhật vòng 2; Khoa (K1) kiểm camera và bật lại occluded=1",khong
+2,L3,s03f15,3021,Car,Quy,Phong,3,E7,chinh,co,T,"[R-ABCDE-03] Tâm hộp lệch ngang +0,340 m (> 0,30 m) theo trục x (x=2,72->3,06 m, r=28,4 m, dưới ngưỡng 0,45 m của R_CENTER_SHIFT nên không cờ); sót qua K1, Phong (K2) kéo khít cụm điểm (34->37 điểm)",khong

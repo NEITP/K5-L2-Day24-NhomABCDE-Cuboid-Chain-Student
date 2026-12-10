@@ -174,7 +174,7 @@ Lưu nội dung sau thành `best_config.json` trong repo Day 14 rồi truyền `
 - [x] `ket-qua/guideline_v0.md` (≤ 1 trang, ≥ 5 Rule ID đo được, chốt mã lỗi E1–E8) — *đã hoàn thành: 1 trang A4, 6 Rule ID `[R-ABCDE-01]`–`[R-ABCDE-06]`, đủ bảng `E1–E8`*
 - [x] `ket-qua/cr_form.csv` (≥ 3 đề xuất đúng khuôn, có trạng thái duyệt của Coach) — *đã hoàn thành: 4 đề xuất `ĐX-01..04` (`3 da_duyet`, `1 cho_duyet`), 4/4 đúng khuôn*
 - [x] `ket-qua/guideline_v1.md` (chỉ áp dụng đề xuất `da_duyet` + Đơn A/B, có Changelog gắn mã ĐX) — *đã hoàn thành: áp `ĐX-01/02/04` + Đơn A (`≤ 30 m`, `±5%/±10%`), tách riêng `ĐX-03 cho_duyet`*
-- [x] `ket-qua/snapshots/`: đủ 7 file `r0_L3.csv`, `r1_L3_{T,K1,K2}.csv`, `r2_L3_{T,K1,K2}.csv` — *đủ 7 file, `r0_L3` nguyên vẹn, `r2_L3_K2` chuẩn Đơn A (`49` hộp `≤ 30 m`), `0` cờ QC*
+- [x] `ket-qua/snapshots/`: đủ 7 file `r0_L3.csv`, `r1_L3_{T,K1,K2}.csv`, `r2_L3_{T,K1,K2}.csv` — *đủ 7 file, `r0_L3` nguyên vẹn, `r2_L3_K2` chuẩn Đơn A (`49` hộp `≤ 30 m`), kèm hồ sơ QC/QA `L3` (`flags_L3_*.csv`, `audit_L3_r{1,2}.csv`, `qc5_L3_{sample,frames}.csv`, `l3_qc_qa_signoff.md` — Đạt chuẩn `Release`)*
 - [x] Phối hợp Khoa làm Slide 5 & gửi Tiến — *đã soạn xong bảng số liệu không ảnh, `prelabel.py cost`, báo cáo `≤ 30 m` và gói bàn giao tại `local/handoff_quy/`*
 - [ ] Soát file trước khi commit: `git add -- ket-qua/ phan-cong/ && git diff --cached --name-only` *(sẵn sàng tự kiểm tra & push `feat/guideline-quy` theo `local/handoff_quy/README_QUY.md`)*
 - [ ] Hoàn thành **Exit Ticket** cá nhân (3 câu trắc nghiệm ở mục 12 `docs/lab-day24.html`) *(đã chuẩn bị đáp án xác minh tại `local/handoff_quy/slide5_and_exit_ticket.md`)*
