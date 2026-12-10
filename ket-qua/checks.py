@@ -18,6 +18,8 @@ import numpy as np
 FIELDS = "frame,id,class,x,y,z,l,w,h,yaw,occluded".split(",")
 VF_GROUND_Z_MIN = -4.0
 MIN_FOOTPRINT_COVERAGE = 0.5
+GUIDELINE_RADIUS = {"v0": 50.0, "v1": 30.0}
+LARGE_VEHICLES = {"Car", "Truck", "Bus"}
 SIZES = {
     "Car": ((3.8, 5.3), (1.7, 2.1), (1.4, 2.1)),
     "Truck": ((2.0, 16.0), (1.5, 2.6), (0.8, 4.1)),
@@ -28,9 +30,10 @@ SIZES = {
 
 
 class Context:
-    def __init__(self, points, boxes):
+    def __init__(self, points, boxes, *, guideline="v0"):
         self.points = points
         self.boxes = boxes
+        self.guideline = guideline
 
     def footprint(self, box):
         dx = self.points[:, 0] - box["x"]
@@ -59,7 +62,10 @@ class Context:
         return ground
 
     def size_range(self, cls):
-        return tuple((low * 0.85, high * 1.15) for low, high in SIZES[cls])
+        tolerance = 0.15
+        if self.guideline == "v1":
+            tolerance = 0.05 if cls in LARGE_VEHICLES else 0.10
+        return tuple((low * (1 - tolerance), high * (1 + tolerance)) for low, high in SIZES[cls])
 
     def neighbors(self, box, radius):
         return [other for other in self.boxes if other["id"] != box["id"]
@@ -143,7 +149,15 @@ def rule_overlap(box, ctx):
 def rule_ground_ghost(box, ctx):
     ground = ctx.ground_z(box)
     points = ctx.points_in_box(box)
-    if ground is None or len(points) < 12:
+    if ground is None:
+        return []
+    if ctx.guideline == "v1":
+        if len(points) < 5:
+            return []
+        height = points[:, 2] - ground
+        near_ground = np.mean(height <= 0.22) >= 0.85
+        return ["E6"] if near_ground and np.percentile(height, 90) < 0.30 else []
+    if len(points) < 12:
         return []
     close_to_ground = np.abs(points[:, 2] - ground) <= 0.15
     return ["E6"] if np.mean(close_to_ground) > 0.85 else []
@@ -168,7 +182,7 @@ def _covered_footprint(box, xy):
 
 
 def rule_yaw_align(box, ctx):
-    if box["cls"] not in {"Car", "Truck", "Bus"} or box["occluded"]:
+    if box["cls"] not in LARGE_VEHICLES or box["occluded"]:
         return []
     xy = _above_ground_points(box, ctx)[:, :2]
     if len(xy) < 20 or _covered_footprint(box, xy) is None:
@@ -194,9 +208,10 @@ def rule_center_shift(box, ctx):
     return ["E7"] if np.linalg.norm((low + high) / 2) > 0.30 else []
 
 
-def load_snapshot(path):
+def load_snapshot(path, *, guideline="v0"):
     boxes = {}
     seen = set()
+    radius = GUIDELINE_RADIUS[guideline]
     with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         if not set(FIELDS) <= set(reader.fieldnames or ()):
@@ -211,7 +226,7 @@ def load_snapshot(path):
                     or row["occluded"] not in {"0", "1"}):
                 raise ValueError(f"{path}:{reader.line_num}: hộp không hợp lệ hoặc trùng ID")
             seen.add(key)
-            if math.hypot(box["x"], box["y"]) <= 50:
+            if math.hypot(box["x"], box["y"]) <= radius:
                 boxes.setdefault(f, []).append(dict(box, frame=f, id=ident, cls=row["class"],
                                                     occluded=row["occluded"] == "1"))
     return boxes
@@ -262,17 +277,27 @@ def main():
                         help="Chỉ để thử nhanh trên MỘT snapshot chưa sửa. Recall/precision cho báo cáo: "
                              "dùng scripts/script_eval.py (chạy trên snapshot T và K1, không phải K2)")
     parser.add_argument("--out", type=Path, help="Ghi cờ CSV UTF-8 trực tiếp vào tệp")
+    parser.add_argument("--guideline", choices=GUIDELINE_RADIUS,
+                        help="Mặc định v1 cho r2_*.csv, v0 cho các bản khác")
+    parser.add_argument("--ground-out", type=Path, help="Ghi kiểm tra mục tiêu đáy 0,20 m cho từng hộp")
     args = parser.parse_args()
+    guideline = args.guideline or ("v1" if args.snapshot.name.startswith("r2_") else "v0")
     rules = [(f"R_{name[5:].upper()}", rule) for name, rule in globals().items()
              if name.startswith("rule_") and callable(rule)]
     try:
-        boxes = load_snapshot(args.snapshot)
+        boxes = load_snapshot(args.snapshot, guideline=guideline)
         flags = []
+        ground_rows = []
         for frame, rows in boxes.items():
-            ctx = Context(load_points(args.data_vf, frame), rows)
+            ctx = Context(load_points(args.data_vf, frame), rows, guideline=guideline)
             for box in rows:
                 for label, rule in rules:
                     flags.extend((frame, box["id"], code, label) for code in rule(box, ctx))
+                if args.ground_out:
+                    ground = ctx.ground_z(box)
+                    gap = None if ground is None else box["z"] - box["h"] / 2 - ground
+                    state = "chua_do_duoc" if gap is None else ("dat" if abs(gap) <= 0.20 else "kiem_lai")
+                    ground_rows.append((frame, box["id"], gap, state))
         summary = {"cuboid": sum(map(len, boxes.values())), "co": len(flags)}
         if args.audit:
             summary.update(compare_flags(flags, boxes, args.audit))
@@ -283,6 +308,11 @@ def main():
             write_flags(handle, flags)
     else:
         write_flags(sys.stdout, flags)
+    if args.ground_out:
+        with args.ground_out.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle, lineterminator="\n")
+            writer.writerow(("frame", "box_id", "ground_gap_m", "target_0_20m"))
+            writer.writerows(ground_rows)
     print(json.dumps(summary, ensure_ascii=False), file=sys.stderr)
 
 

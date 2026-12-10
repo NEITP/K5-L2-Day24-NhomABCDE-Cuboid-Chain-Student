@@ -21,4 +21,4 @@ Dùng Python có NumPy, rồi chọn đường dẫn đầu ra mới.
 python .\demo\day24-vong2-mo-phong\run_fixture.py --out .\local\day24-vong2-mo-phong
 ```
 
-Script gọi `ket-qua/checks.py` và `scripts/script_eval.py` của repo. Đầu ra chứa 15 CSV vòng 2, bộ đáp án tổng hợp, audit, cờ, số liệu và mẫu QC5. Điểm LiDAR được dựng trong thư mục tạm khi chạy.
+Script gọi `ket-qua/checks.py` và `scripts/script_eval.py` với profile `v0` để giữ điều kiện 50 m của bài mô phỏng. Đầu ra chứa 15 CSV, bộ đáp án tổng hợp, audit, cờ, số liệu và mẫu QC5. Điểm LiDAR được dựng trong thư mục tạm khi chạy.

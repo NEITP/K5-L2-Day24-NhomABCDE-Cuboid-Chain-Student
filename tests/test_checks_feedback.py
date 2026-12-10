@@ -1,8 +1,10 @@
 """Regression tests for the Day 24 VF annotation feedback."""
 
+import csv
 import importlib.util
 import math
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
@@ -58,3 +60,36 @@ class FeedbackTest(unittest.TestCase):
         ctx = self.context(np.vstack((self.road, points)))
         self.assertEqual(checks.rule_yaw_align(self.box, ctx), ["E1"])
         self.assertEqual(checks.rule_yaw_align(dict(self.box, yaw=math.pi), ctx), ["E1"])
+
+    def test_round_two_scope_includes_the_30_m_boundary(self):
+        row = dict(self.box, frame="s02f05", **{"class": "Car"})
+        row.pop("cls")
+        row["occluded"] = 0
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "r2_L2_T.csv"
+            with path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=checks.FIELDS)
+                writer.writeheader()
+                writer.writerow(dict(row, id="near", x=18, y=24))
+                writer.writerow(dict(row, id="far", x=18, y=25))
+            self.assertEqual(len(checks.load_snapshot(path)["s02f05"]), 2)
+            self.assertEqual([b["id"] for b in checks.load_snapshot(path, guideline="v1")["s02f05"]], ["near"])
+
+    def test_round_two_size_tolerances_depend_on_class(self):
+        ctx = checks.Context(self.road, [self.box], guideline="v1")
+        self.assertAlmostEqual(ctx.size_range("Car")[0][0], 3.61)
+        self.assertAlmostEqual(ctx.size_range("Bus")[0][1], 19.425)
+        self.assertAlmostEqual(ctx.size_range("Cyclist")[0][0], 1.44)
+        self.assertAlmostEqual(ctx.size_range("Pedestrian")[2][1], 2.145)
+        self.assertEqual(checks.rule_size(dict(self.box, l=3.5), ctx), ["E3"])
+
+    def test_round_two_ground_ghost_requires_low_90th_percentile(self):
+        x = np.linspace(-0.6, 0.6, 7)
+        low = cloud(x, np.zeros_like(x), -1.58)
+        sparse = checks.Context(np.vstack((self.road, low[:4])), [self.box], guideline="v1")
+        self.assertEqual(checks.rule_ground_ghost(self.box, sparse), [])
+        ctx = checks.Context(np.vstack((self.road, low)), [self.box], guideline="v1")
+        self.assertEqual(checks.rule_ground_ghost(self.box, ctx), ["E6"])
+        low[-1, 2] = -1.18
+        ctx = checks.Context(np.vstack((self.road, low)), [self.box], guideline="v1")
+        self.assertEqual(checks.rule_ground_ghost(self.box, ctx), [])

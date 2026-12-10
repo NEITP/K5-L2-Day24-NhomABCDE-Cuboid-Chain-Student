@@ -176,7 +176,7 @@ def main():
         schedule,samples,frame_checks=build_fixture(out,Path(temp))
         subprocess.run([sys.executable,str(repo/"scripts/script_eval.py"),str(repo/"ket-qua/checks.py"),
                         str(out/"audit_log_r2.csv"),"--snapshots",str(out/"snapshots"),
-                        "--schedule",str(out/"schedule_r2.csv"),"--data-vf",temp,"--round","2",
+                        "--schedule",str(out/"schedule_r2.csv"),"--data-vf",temp,"--round","2","--guideline","v0",
                         "--flags-out",str(out/"flags_eval_r2.csv"),"--out",str(out/"script_eval_r2.json")],
                        check=True)
         verify_final(out,schedule,samples,frame_checks)
