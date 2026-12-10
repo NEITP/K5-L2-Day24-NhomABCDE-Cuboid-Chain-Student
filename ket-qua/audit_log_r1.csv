@@ -1,1 +1,10 @@
 round,lat,frame,box_id,class,tac_gia,nguoi_kiem,luot,ma_loi,muc,da_sua,nguon_loi,ghi_chu
+1,L4,s04f05,4852,Car,Phong,Khoa,2,E3,chinh,co,T,noi chieu rong w 1.80->2.07m (+15%) va dich tam 0.13m om khit cum diem
+1,L4,s04f05,4853,Car,Phong,Khoa,2,E3,chinh,co,T,noi l 4.64->5.07m w 1.87->2.06m h 1.76->2.14m (27 diem tho -L/+W) dich tam 0.23m
+1,L4,s04f05,4856,Car,Phong,Khoa,2,E3,chinh,co,T,noi w 1.89->2.12m va h 1.61->1.72m cho khit than xe
+1,L4,s04f05,4857,Car,Phong,Khoa,2,E7,chinh,co,T,can lai tam 0.15m va noi w 1.79->1.88m h 1.58->1.68m om sat cum diem
+1,L4,s04f05,4858,Car,Phong,Khoa,2,E3,chinh,co,T,noi w 1.90->2.38m (+25%) va h 1.59->1.96m (+23%) cho bao het diem than xe
+1,L4,s04f05,4865,Car,Phong,Khoa,2,E6,chinh,co,T,hop ma nam ngay tam xe ego (0.05 0.41) da xoa
+1,L4,s04f15,4880,Car,Phong,Khoa,2,E6,chinh,co,PL,hop ma tu pre-label nam ngay tam xe ego (-0.42 -0.10) da xoa
+1,L4,s04f25,4893,Car,Phong,Khoa,2,E3,chinh,co,T,noi l 3.79->3.97m w 1.72->2.03m (+18%) dich tam 0.18m om 51 diem tho -L/+W
+1,L4,s04f35,4909,Car,Phong,Khoa,2,E3,chinh,co,T,noi w 1.74->1.98m (+14%) dich tam 0.12m om 15 diem tho mep -W
