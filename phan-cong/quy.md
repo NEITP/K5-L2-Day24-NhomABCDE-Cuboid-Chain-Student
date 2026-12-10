@@ -65,3 +65,43 @@
 - Phối hợp với **Khoa** xử lý các ca mơ hồ (`ambiguous_pending=yes` nếu liên quan đề xuất `cho_duyet`) trong QC 5 và chuẩn bị **Slide 5 (Quyết định QC 5 & 1 bài học từ Gold)** gửi **Tiến** ghép `present.pdf`.
 - Làm **Exit Ticket** cá nhân (3 câu).
 - Push branch `feat/guideline-quy` và mở PR về `main`.
+
+---
+
+## 3. Gói 6 frame được chia từ `Data-VF.zip` (phần việc `L3` · `sequence_03`)
+
+> `SHA256` danh sách 30 frame toàn nhóm: `8ded3676e855b847001545205b205eb5ab9c10e0bdc6a369200ee16f19e12e29`
+> *(Lưu ý: `Data-VF.zip` có đặt mật khẩu giải nén của Coach; giải nén xong vào `data/Data-VF` trước khi chạy lệnh.)*
+
+| Mã frame | Tệp LiDAR `.bin` tương ứng |
+| :---: | --- |
+| `s03f05` | `sequence_03/lidar/1616618327499.bin` |
+| `s03f15` | `sequence_03/lidar/1616618337500.bin` |
+| `s03f25` | `sequence_03/lidar/1616618348500.bin` |
+| `s03f35` | `sequence_03/lidar/1616618358500.bin` |
+| `s03f45` | `sequence_03/lidar/1616618368500.bin` |
+| `s03f55` | `sequence_03/lidar/1616618378499.bin` |
+
+### Nội dung file `frames_L3.txt` (tạo trong repo Day 14 để dựng task & chạy PointPillars)
+
+```text
+s03f05
+s03f15
+s03f25
+s03f35
+s03f45
+s03f55
+```
+
+### Lệnh dựng task CVAT 3D & nạp pre-label cho `L3`
+
+```sh
+# 1. Tại thư mục repo Day 14:
+python scripts/vf_cvat.py prelabel --student DAY24-NhomABCDE-L3 --task A --data "DUONG_DAN_DATA_VF" --frames frames_L3.txt --host http://localhost:8080 --user TEN_DANG_NHAP
+python scripts/pp_prelabel.py --data "DUONG_DAN_DATA_VF" --frames frames_L3.txt --out local/pp_L3.json
+
+# 2. Chép local/pp_L3.json sang repo Day 24 rồi chạy:
+python scripts/prelabel.py to-csv local/pp_L3.json --out local/pre_L3.csv
+python scripts/prelabel.py push local/pre_L3.csv --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L3>
+python scripts/export_snapshot.py --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L3> --out ket-qua/snapshots/r0_L3.csv
+```
