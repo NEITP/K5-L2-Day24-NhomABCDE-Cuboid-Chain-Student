@@ -75,3 +75,43 @@
 - Chuẩn bị số liệu **Slide 1 (Gói frame & chi phí pre-label)** và cùng **Quý** làm **Slide 5 (Quyết định QC 5 & bài học từ Gold)** gửi **Tiến** ghép `present.pdf`.
 - Làm **Exit Ticket** cá nhân (3 câu).
 - Push branch `feat/qa-khoa` và mở PR về `main`.
+
+---
+
+## 3. Gói 6 frame được chia từ `Data-VF.zip` (phần việc `L5` · `sequence_05`)
+
+> `SHA256` danh sách 30 frame toàn nhóm: `8ded3676e855b847001545205b205eb5ab9c10e0bdc6a369200ee16f19e12e29`
+> *(Lưu ý: `Data-VF.zip` có đặt mật khẩu giải nén của Coach; giải nén xong vào `data/Data-VF` trước khi chạy lệnh.)*
+
+| Mã frame | Tệp LiDAR `.bin` tương ứng |
+| :---: | --- |
+| `s05f05` | `sequence_05/lidar/1616451347301.bin` |
+| `s05f15` | `sequence_05/lidar/1616451357301.bin` |
+| `s05f25` | `sequence_05/lidar/1616451379800.bin` |
+| `s05f35` | `sequence_05/lidar/1616451390800.bin` |
+| `s05f45` | `sequence_05/lidar/1616451401299.bin` |
+| `s05f55` | `sequence_05/lidar/1616451411299.bin` |
+
+### Nội dung file `frames_L5.txt` (tạo trong repo Day 14 để dựng task & chạy PointPillars)
+
+```text
+s05f05
+s05f15
+s05f25
+s05f35
+s05f45
+s05f55
+```
+
+### Lệnh dựng task CVAT 3D & nạp pre-label cho `L5`
+
+```sh
+# 1. Tại thư mục repo Day 14:
+python scripts/vf_cvat.py prelabel --student DAY24-NhomABCDE-L5 --task A --data "DUONG_DAN_DATA_VF" --frames frames_L5.txt --host http://localhost:8080 --user TEN_DANG_NHAP
+python scripts/pp_prelabel.py --data "DUONG_DAN_DATA_VF" --frames frames_L5.txt --out local/pp_L5.json
+
+# 2. Chép local/pp_L5.json sang repo Day 24 rồi chạy:
+python scripts/prelabel.py to-csv local/pp_L5.json --out local/pre_L5.csv
+python scripts/prelabel.py push local/pre_L5.csv --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L5>
+python scripts/export_snapshot.py --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L5> --out ket-qua/snapshots/r0_L5.csv
+```
