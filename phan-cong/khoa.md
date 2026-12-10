@@ -115,3 +115,76 @@ python scripts/prelabel.py to-csv local/pp_L5.json --out local/pre_L5.csv
 python scripts/prelabel.py push local/pre_L5.csv --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L5>
 python scripts/export_snapshot.py --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L5> --out ket-qua/snapshots/r0_L5.csv
 ```
+
+---
+
+## 4. Hướng dẫn thực chiến & Xử lý lỗi nhanh (đã kiểm chứng trên L1)
+
+### 4.1 Sơ đồ 7 file snapshot trên CÙNG 1 task CVAT (`L5`)
+
+Không tạo nhiều task — chỉ cần **1 task CVAT duy nhất** trên máy tác giả. Sau mỗi lượt sửa, bấm **Save** trên CVAT rồi xuất CSV ngay trước khi chuyền máy:
+
+```text
+PointPillars ──► r0_L5.csv        (bản gốc máy gợi ý, TUYỆT ĐỐI không sửa)
+                    ├── Vòng 1 (guideline v0): r1_L5_T.csv ─► r1_L5_K1.csv ─► r1_L5_K2.csv
+                    └── Vòng 2 (guideline v1 + cổng QC): r2_L5_T.csv ─► r2_L5_K1.csv ─► r2_L5_K2.csv
+```
+
+> **Lưu ý về Pre-label:** PointPillars chỉ tạo khung nháp để tiết kiệm công vẽ tay (~70% công), nhưng vẫn nhiều hộp ma (`E6`), nhầm lớp `Car`/`Truck` (`E4`), lơ lửng đáy (`E2`) hoặc ngược đầu (`E1`). Sau khi xuất `r0_L5.csv`, tác giả **bắt buộc phải sửa** trên CVAT (dùng chế độ **Shape**, đối chiếu 7 góc camera + LiDAR) trước khi xuất `r1_L5_T.csv`.
+
+### 4.2 Cấu hình `best_config.json` dùng chung cả nhóm
+
+Lưu nội dung sau thành `best_config.json` trong repo Day 14 rồi truyền `--config best_config.json` khi chạy `pp_prelabel.py`:
+
+```json
+{
+  "voxel_size": 0.16,
+  "intensity_mode": "clip",
+  "intensity_scale": 1.0,
+  "ground_mode": "fixed",
+  "delta_z": 0.0,
+  "passes": 4,
+  "score_thr": 0.5,
+  "thr_car": null,
+  "thr_cyc": null,
+  "thr_ped": null,
+  "nms_thr": 0.01,
+  "nms_pre": 100,
+  "max_num": 50,
+  "range_m": 50.0,
+  "min_points": 0,
+  "merge_nms_thr": 0.1,
+  "size_pad_m": 0.1,
+  "truck_l_min": 5.6,
+  "truck_h_min": 2.4,
+  "bus_l_min": 9.0,
+  "bus_h_min": 2.8,
+  "extra": {}
+}
+```
+
+### 4.3 Khắc phục nhanh các lỗi hay gặp trên Windows
+
+1. **CVAT local cũ hơn 2.83 (VD `2.81.0`):** Nâng lên `v2.83.0` trong thư mục CVAT và cài SDK khớp nhánh:
+   ```powershell
+   $env:CVAT_VERSION = "v2.83.0"
+   docker compose pull cvat_server cvat_ui
+   docker compose up -d
+   python -m pip install -r requirements.txt "cvat-sdk==2.83.0"
+   ```
+2. **Lỗi `HTTP 500` khi tạo task sau khi nâng CVAT `2.81 → 2.83`** (`column "iou_threshold" is of type double precision`): chạy 1 lệnh chuyển kiểu cột đúng theo migration 0015 của CVAT:
+   ```powershell
+   docker exec cvat_db psql -U root -d cvat -v ON_ERROR_STOP=1 -c "BEGIN; ALTER TABLE quality_control_qualityrequirement ALTER COLUMN iou_threshold TYPE text USING iou_threshold::text; ALTER TABLE quality_control_qualityrequirement ALTER COLUMN iou_threshold TYPE jsonb USING iou_threshold::jsonb; COMMIT;"
+   ```
+3. **Lỗi `WinError 4551` (Windows chặn `torch_python.dll`) khi chạy `pp_prelabel.py`:** Dùng `Dockerfile` có sẵn trong repo Day 14 để chạy PointPillars trong Docker container.
+4. **Quy định bảo mật Public repo:** Giải nén `Data-VF.zip` (hỏi Coach/LEAD mật khẩu) vào `data/Data-VF`. **Tuyệt đối không commit** `data/`, `local/`, `ket-qua/bev/`, file `.bin`/`.pcd`, ảnh camera/CVAT, mật khẩu hay dữ liệu Gold.
+
+### 4.4 Checklist tự soát trước khi mở PR về `main`
+
+- [ ] `ket-qua/qc5.csv` (≥ 60 cuboid duy nhất trong 50 m, ≥ 10/phần việc, ≥ 6 frame bẫy, có Truck/Bus & dải 30–50 m)
+- [ ] `ket-qua/qc5-frames.csv` (quét ≥ 5 frame, ≥ 1 frame/phần việc tìm lỗi bỏ sót E5)
+- [ ] `ket-qua/decision.md` hoặc `ket-qua/qc5.pdf` (khớp `docs/qc5.html`, kèm khoảng tin cậy Wilson 95% & người ký)
+- [ ] `ket-qua/snapshots/`: đủ 7 file `r0_L5.csv`, `r1_L5_{T,K1,K2}.csv`, `r2_L5_{T,K1,K2}.csv`
+- [ ] Đo `prelabel.py cost`, hiệu suất (cuboid/giờ), gửi Slide 1 & phối hợp Quý làm Slide 5 cho Tiến
+- [ ] Soát file trước khi commit: `git add -- ket-qua/ phan-cong/ && git diff --cached --name-only`
+- [ ] Hoàn thành **Exit Ticket** cá nhân (3 câu trắc nghiệm ở mục 12 `docs/lab-day24.html`)
