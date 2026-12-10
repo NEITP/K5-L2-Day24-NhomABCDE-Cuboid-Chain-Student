@@ -13,7 +13,7 @@
 
 | Phần việc | Sequence | 6 mã frame | Tác giả (`T`) | `K1` (vòng 1) | `K2` (vòng 1) | CVAT Task ID | Số hộp `r0` |
 | --- | --- | --- | --- | --- | --- | --- | ---: |
-| L1 | `sequence_01` | `s01f05 s01f15 s01f25 s01f35 s01f45 s01f55` | Tien | Vinh | Quy | `[TODO]` | `85` (`Car:63, Cyc:20, Ped:2`) |
+| L1 | `sequence_01` | `s01f05 s01f15 s01f25 s01f35 s01f45 s01f55` | Tien | Vinh | Quy | `70` (`D14-DAY24-NHOMABCDE-L1-A`) | `85` (`Car:63, Cyc:20, Ped:2`) |
 | L2 | `sequence_02` | `s02f05 s02f15 s02f25 s02f35 s02f45 s02f55` | Vinh | Quy | Phong | `[TODO]` | `[TODO]` |
 | L3 | `sequence_03` | `s03f05 s03f15 s03f25 s03f35 s03f45 s03f55` | Quy | Phong | Khoa | `[TODO]` | `[TODO]` |
 | L4 | `sequence_04` | `s04f05 s04f15 s04f25 s04f35 s04f45 s04f55` | Phong | Khoa | Tien | `[TODO]` | `[TODO]` |
