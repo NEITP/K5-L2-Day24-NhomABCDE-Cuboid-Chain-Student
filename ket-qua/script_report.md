@@ -111,3 +111,15 @@ E7 dùng trung điểm phân vị 5%–95% theo trục dài/rộng của hộp, 
 - **E8.** Phản hồi ghi đã bật che khuất cho 21 hộp. Bản lưu đọc lại từ Task #39 có 60 hộp, tất cả vẫn mang `occluded=0`. Cần snapshot có các sửa đổi đã lưu hoặc danh sách ID để nối từng ca. Tọa độ và kích thước đầy đủ của các vật E5 cũng cần lấy từ bản người kiểm đã chỉnh.
 
 [Tệp cờ sau thay đổi](flags_L2_r1_K2_sau_phan_hoi.csv). Đã chạy 19 kiểm thử, gồm 4 ca hồi quy cho nhiễu nền, lệch tâm và độ phủ khi đo yaw.
+
+## Vòng 2 theo Đơn A đã duyệt
+
+Áp dụng mục ĐX-01, ĐX-02 và ĐX-04 trên [guideline của Quý](https://github.com/NEITP/K5-L2-Day24-NhomABCDE-Cuboid-Chain-Student/blob/0099110/ket-qua/guideline_v1.md). Profile v1 dùng phạm vi ngang 30 m, dung sai kích thước ±5% cho Car/Truck/Bus và ±10% cho Cyclist/Pedestrian. Luật hộp ma mặt đường dùng tối thiểu 5 điểm, tỷ lệ ≥85% ở độ cao tương đối ≤0,22 m và p90 <0,30 m. Cần đối chiếu camera khi quyết định loại hộp. E2 cứng vẫn dùng ngưỡng >0,30 m. Tùy chọn `--ground-out` xuất riêng kiểm tra mục tiêu 0,20 m.
+
+[Bản tác giả L2 vòng 2](snapshots/r2_L2_T.csv) được chuẩn bị ngoại tuyến từ bản K2 Task #39, ảnh camera và LiDAR VF. Trong 60 hộp, 22 nằm ngoài 30 m. Đã bỏ hộp xe điện đỗ trống, xoay hộp 4395 theo phản hồi, chỉnh đáy 13 hộp và bổ sung 2 vật ở `s02f35`. Hộp scooter mới có 127 điểm LiDAR bên trong và hộp người đi bộ mới có 34 điểm. Kết quả có 39 hộp trong phạm vi trên đủ 6 frame. [Nhật ký chỉnh](review_changes_r2_L2_T.csv)
+
+Cổng QC tạo **20 cờ E7**. Cả 20 ID nằm trong nhóm cờ E7 được báo nhầm ở vòng 1. Trong [bảng kiểm đáy](ground_r2_L2_T.csv), 38 hộp có sai lệch đáy ≤0,20 m, riêng `s02f05/4395` thiếu dải điểm nền ở góc Side nên chưa đo được tin cậy. Đã ghi che khuất cho người đi bộ mới theo ảnh quan sát. Danh sách ID của 21 ca che khuất từ phản hồi vòng 1 còn cần bản xuất của người kiểm để đối chiếu.
+
+Chạy profile v1 trên ba bản vòng 2 của L3 ở commit `0099110` được 49 hộp mỗi bản và lần lượt 12, 11, 11 cờ ở T, K1, K2. Đây là số vận hành QC. Nhánh audit hiện chưa đủ dữ liệu để tính recall và precision chính thức trên toàn nhóm.
+
+[Cờ L2 vòng 2](flags_r2_L2_T.csv) · [Ghi chú kiểm chéo](ghi_chu_kiem_cheo_vinh.md) · [Nội dung slide 4](slide4_script_vinh.md). Các lượt K1/K2 cần bản xuất từ đúng người giữ task. Đã chạy 22 kiểm thử, gồm kiểm phạm vi 30 m, dung sai theo lớp và điều kiện hộp ma.

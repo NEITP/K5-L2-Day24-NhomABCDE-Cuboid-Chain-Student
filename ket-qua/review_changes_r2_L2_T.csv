@@ -1,0 +1,40 @@
+frame,box_id,finding
+s02f05,4392,Loại vì ngoài phạm vi Đơn A (39.40 m).
+s02f05,4396,Loại vì ngoài phạm vi Đơn A (37.95 m).
+s02f05,4399,Loại vì ngoài phạm vi Đơn A (40.98 m).
+s02f05,4400,Loại vì ngoài phạm vi Đơn A (38.83 m).
+s02f05,4462,Loại vì ngoài phạm vi Đơn A (39.77 m).
+s02f05,4463,Loại vì ngoài phạm vi Đơn A (59.86 m).
+s02f05,4464,Loại vì ngoài phạm vi Đơn A (52.83 m).
+s02f05,4465,Loại vì ngoài phạm vi Đơn A (36.47 m).
+s02f15,4449,Loại vì ngoài phạm vi Đơn A (36.74 m).
+s02f25,4419,Loại vì ngoài phạm vi Đơn A (42.69 m).
+s02f25,4420,Loại vì ngoài phạm vi Đơn A (39.64 m).
+s02f25,4421,Loại vì ngoài phạm vi Đơn A (45.11 m).
+s02f25,4428,Loại vì ngoài phạm vi Đơn A (34.35 m).
+s02f25,4432,Loại vì ngoài phạm vi Đơn A (33.31 m).
+s02f35,4382,Loại vì ngoài phạm vi Đơn A (38.24 m).
+s02f35,4386,Loại vì ngoài phạm vi Đơn A (39.81 m).
+s02f35,4467,Loại vì ngoài phạm vi Đơn A (31.33 m).
+s02f45,4410,Loại vì ngoài phạm vi Đơn A (33.64 m).
+s02f45,4415,Loại vì ngoài phạm vi Đơn A (32.59 m).
+s02f45,4468,Loại vì ngoài phạm vi Đơn A (31.08 m).
+s02f55,4455,Loại vì ngoài phạm vi Đơn A (34.20 m).
+s02f55,4456,Loại vì ngoài phạm vi Đơn A (47.35 m).
+s02f15,4466,"Xóa hộp Cyclist: xe điện đỗ trống, ảnh cam03 và cam07 không có người điều khiển."
+s02f05,4395,Xoay 180 độ theo hướng đầu xe đã được người kiểm xác nhận.
+s02f05,4391,"Side LiDAR: hạ đáy từ khoảng hở 0.244 m còn 0,170 m. Giữ chiều cao."
+s02f15,4436,"Side LiDAR: hạ đáy từ khoảng hở 0.448 m còn 0,170 m. Đo lại mái theo cụm điểm để không cắt thân xe."
+s02f15,4440,"Side LiDAR: hạ đáy từ khoảng hở 0.332 m còn 0,170 m. Đo lại mái theo cụm điểm để không cắt thân xe."
+s02f15,4443,"Side LiDAR: hạ đáy từ khoảng hở 0.357 m còn 0,170 m. Giữ chiều cao."
+s02f15,4444,"Side LiDAR: hạ đáy từ khoảng hở 0.263 m còn 0,170 m. Giữ chiều cao."
+s02f25,4417,"Side LiDAR: hạ đáy từ khoảng hở 0.264 m còn 0,170 m. Giữ chiều cao."
+s02f25,4422,"Side LiDAR: hạ đáy từ khoảng hở 0.214 m còn 0,170 m. Giữ chiều cao."
+s02f35,4379,"Side LiDAR: hạ đáy từ khoảng hở 0.389 m còn 0,170 m. Đo lại mái theo cụm điểm để không cắt thân xe."
+s02f35,4380,"Side LiDAR: hạ đáy từ khoảng hở 0.512 m còn 0,170 m. Đo lại mái theo cụm điểm để không cắt thân xe."
+s02f45,4408,"Side LiDAR: hạ đáy từ khoảng hở 0.438 m còn 0,170 m. Đo lại mái theo cụm điểm để không cắt thân xe."
+s02f55,4451,"Side LiDAR: hạ đáy từ khoảng hở 0.343 m còn 0,170 m. Giữ chiều cao."
+s02f55,4452,"Side LiDAR: hạ đáy từ khoảng hở 0.290 m còn 0,170 m. Đo lại mái theo cụm điểm để không cắt thân xe."
+s02f55,4453,"Side LiDAR: hạ đáy từ khoảng hở 0.251 m còn 0,170 m. Giữ chiều cao."
+s02f35,L2R2_01,"Bổ sung người điều khiển scooter: cam01, cam03 và cụm LiDAR cách tâm khoảng 21,23 m."
+s02f35,L2R2_02,"Bổ sung người áo đen: cam01, cam03 và cụm LiDAR cách tâm khoảng 27,47 m; bụi cây che chân, yaw tạm."
