@@ -43,14 +43,15 @@ def load_checks(path):
     return module
 
 
-def run_rules(checks, snapshot, data_vf):
+def run_rules(checks, snapshot, data_vf, *, guideline=None):
     """Group flags by (frame, id, code), retaining every rule that raised each flag."""
     rules = [(f"R_{name[5:].upper()}", rule) for name, rule in vars(checks).items()
              if name.startswith("rule_") and callable(rule)]
-    boxes = checks.load_snapshot(snapshot)
+    profile = {"guideline": guideline} if guideline is not None else {}
+    boxes = checks.load_snapshot(snapshot, **profile)
     flags = defaultdict(set)
     for frame, rows in boxes.items():
-        ctx = checks.Context(checks.load_points(data_vf, frame), rows)
+        ctx = checks.Context(checks.load_points(data_vf, frame), rows, **profile)
         for box in rows:
             for label, rule in rules:
                 for code in rule(box, ctx):
@@ -70,12 +71,19 @@ def main():
     parser.add_argument("--snapshots", type=Path, required=True, help="Thư mục chứa r<round>_L<n>_T/K1.csv")
     parser.add_argument("--data-vf", type=Path, required=True)
     parser.add_argument("--round", choices=("1", "2"), required=True)
+    parser.add_argument("--guideline", choices=("v0", "v1"),
+                        help="Mặc định v1 cho vòng 2 khi checks.py có hỗ trợ guideline")
     parser.add_argument("--schedule", type=Path, help="Lịch chuyền CSV của vòng đang đo")
     parser.add_argument("--out", type=Path, help="Ghi số đo JSON UTF-8 trực tiếp vào tệp")
     parser.add_argument("--flags-out", type=Path, help="Ghi mọi cờ kèm cột khop_audit để mở lại bằng bev_viz.py")
     args = parser.parse_args()
     try:
         checks = load_checks(args.checks)
+        guideline = args.guideline
+        if hasattr(checks, "GUIDELINE_RADIUS"):
+            guideline = guideline or ("v1" if args.round == "2" else "v0")
+        elif guideline is not None:
+            raise ValueError("Script kiểm được chọn không hỗ trợ --guideline")
         with args.audit.open(newline="", encoding="utf-8-sig") as handle:
             reader = csv.DictReader(handle)
             if not {"round", "lat", "frame", "box_id", "luot", "ma_loi"} <= set(reader.fieldnames or ()):
@@ -84,7 +92,8 @@ def main():
         names = [f"r{args.round}_{part}_{stage}.csv"
                  for part in assigned_parts(args.schedule, args.snapshots, args.round)
                  for stage in PASS_SNAPSHOT.values()]
-        cache = {name: run_rules(checks, args.snapshots / name, args.data_vf) for name in names}
+        cache = {name: run_rules(checks, args.snapshots / name, args.data_vf, guideline=guideline)
+                 for name in names}
         observed, outside = set(), Counter()
         for row in audit:
             if row["luot"] not in PASS_SNAPSHOT:
