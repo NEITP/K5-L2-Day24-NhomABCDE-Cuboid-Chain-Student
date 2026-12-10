@@ -29,7 +29,7 @@ PointPillars Day 14 với cấu hình nhóm (score_thr=0,5) tạo **82 hộp** t
 | s02f45 | 10 | 10 |
 | s02f55 | 10 | 11 |
 
-Số cờ theo luật: R_CENTER_SHIFT 62, R_DAY 27, R_YAW_ALIGN 7, R_SIZE 1. Tệp `local/flags_r0_L2.csv` ghi toàn bộ cờ với ID cục bộ của pre-label.
+Số cờ theo luật: R_CENTER_SHIFT 62, R_DAY 27, R_YAW_ALIGN 7, R_SIZE 1. Danh sách cờ đi kèm dùng ID xuất trực tiếp từ CVAT.
 
 ## Kiểm thử
 
@@ -80,3 +80,8 @@ Chi phí sửa L2 theo công thức đề bài là 19,0 đơn vị so với 60 �
 ### Mục tiêu vòng 2 của Vinh
 
 Ở K2, R_CENTER_SHIFT phát 48 cờ E7 trên 58 hộp trong phạm vi, tức 8,28 cờ trên 10 hộp. Đề xuất kiểm độ phủ điểm ở hai phía trước khi dùng trung vị XY. Mục tiêu tối đa 40 cờ trên cùng 58 hộp (6,90 cờ trên 10 hộp) và giữ khả năng phát hiện các ca E7 xác nhận trong audit. Trạng thái chờ duyệt. Các phép đo theo phạm vi hoặc dung sai mới sẽ được báo riêng.
+
+### Tệp QC đi kèm
+
+- [Cờ trên prelabel L2](flags_L2_r0.csv) được tạo lại từ `r0_L2.csv` với ID CVAT. Script trả 97 cờ trên 82 hộp.
+- [Cờ trên bản K2](flags_L2_r1_K2.csv) gồm 65 cờ trên 58 hộp trong phạm vi. Hai hộp ngoài 50 m nằm trong snapshot nhưng nằm ngoài phạm vi kiểm của script.
