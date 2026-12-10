@@ -80,12 +80,100 @@ def rule_pts(box, ctx):
     return ["E6"] if len(ctx.points_in_box(box)) < 5 else []
 
 
-# --- TODO (T4): Thêm ít nhất 3 hàm rule_* của nhóm dưới đây ---
-# Quy ước: tên hàm bắt đầu bằng `rule_`, nhận `(box, ctx)` và trả về list mã lỗi (VD: ["E6"]).
-# Gợi ý phân công trong Sprint T4:
-#   1. Vinh:  rule_overlap (E6: 2 hộp chồng lấn bất thường) & rule_yaw_align (E1: lệch trục điểm)
-#   2. Quý:   rule_ground_ghost (E6: hộp chỉ chứa điểm sát mặt đất)
-#   3. Phong: rule_center_shift (E7: tâm hộp lệch mạnh so với cụm điểm bên trong)
+def _bev_corners(box):
+    half_l, half_w = box["l"] / 2, box["w"] / 2
+    c, s = math.cos(box["yaw"]), math.sin(box["yaw"])
+    return np.array([(-half_l, -half_w), (half_l, -half_w),
+                     (half_l, half_w), (-half_l, half_w)]) @ np.array(
+                         [[c, s], [-s, c]]) + [box["x"], box["y"]]
+
+
+def _side(edge, offset):
+    return edge[0] * offset[1] - edge[1] * offset[0]
+
+
+def _bev_iou(box, other):
+    polygon = list(_bev_corners(box))
+    clip = _bev_corners(other)
+    for start, end in zip(clip, np.roll(clip, -1, axis=0)):
+        edge = end - start
+        if not polygon:
+            return 0.0
+        previous = polygon[-1]
+        d_previous = _side(edge, previous - start)
+        clipped = []
+        for current in polygon:
+            d_current = _side(edge, current - start)
+            if (d_current >= 0) != (d_previous >= 0):
+                clipped.append(previous + (current - previous) *
+                               (d_previous / (d_previous - d_current)))
+            if d_current >= 0:
+                clipped.append(current)
+            previous, d_previous = current, d_current
+        polygon = clipped
+    if len(polygon) < 3:
+        return 0.0
+    xy = np.asarray(polygon)
+    xy -= xy[0].copy()
+    area = abs(np.dot(xy[:, 0], np.roll(xy[:, 1], -1))
+               - np.dot(xy[:, 1], np.roll(xy[:, 0], -1))) / 2
+    area = min(area, box["l"] * box["w"], other["l"] * other["w"])
+    return area / (box["l"] * box["w"] + other["l"] * other["w"] - area)
+
+
+def rule_overlap(box, ctx):
+    radius = math.hypot(box["l"], box["w"]) / 2
+    for other in ctx.boxes:
+        if other["id"] == box["id"]:
+            continue
+        distance = math.hypot(other["x"] - box["x"], other["y"] - box["y"])
+        if distance >= radius + math.hypot(other["l"], other["w"]) / 2:
+            continue
+        vertical_distance = abs(other["z"] - box["z"])
+        if vertical_distance < (other["h"] + box["h"]) / 2 and _bev_iou(box, other) > 0.30:
+            return ["E6"]
+    return []
+
+
+def rule_ground_ghost(box, ctx):
+    ground = ctx.ground_z(box)
+    points = ctx.points_in_box(box)
+    if ground is None or len(points) < 12:
+        return []
+    close_to_ground = np.abs(points[:, 2] - ground) <= 0.15
+    return ["E6"] if np.mean(close_to_ground) > 0.85 else []
+
+
+def _above_ground_points(box, ctx):
+    points = ctx.points_in_box(box)
+    ground = ctx.ground_z(box)
+    if ground is None:
+        return points[:0]
+    return points[points[:, 2] > ground + 0.15]
+
+
+def rule_yaw_align(box, ctx):
+    if box["cls"] not in {"Car", "Truck", "Bus"} or box["occluded"]:
+        return []
+    xy = _above_ground_points(box, ctx)[:, :2]
+    if len(xy) < 20:
+        return []
+    eigvals, eigvecs = np.linalg.eigh(np.cov(xy, rowvar=False))
+    if eigvals[1] < 0.1 or eigvals[1] < 2 * eigvals[0]:
+        return []
+    heading = np.array([math.cos(box["yaw"]), math.sin(box["yaw"])])
+    # PCA identifies an axis, so opposite directions are indistinguishable.
+    return ["E1"] if abs(eigvecs[:, 1] @ heading) < math.cos(math.radians(30)) else []
+
+
+def rule_center_shift(box, ctx):
+    if box["occluded"]:
+        return []
+    xy = _above_ground_points(box, ctx)[:, :2]
+    if len(xy) < 20:
+        return []
+    offset = np.median(xy, axis=0) - [box["x"], box["y"]]
+    return ["E7"] if np.linalg.norm(offset) > 0.45 else []
 
 
 def load_snapshot(path):

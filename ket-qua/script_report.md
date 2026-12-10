@@ -1,65 +1,66 @@
-# Báo cáo Script kiểm lỗi & Cổng QC · NhomABCDE
+# Báo cáo kiểm lỗi cuboid · Day 24 · L2
 
-- **Phụ trách chính:** Trần Đình Quang Vinh (`Vinh`) · **Đồng tác giả luật:** Nguyễn Công Quý (`Quy`), Trần Phạm Hoàng Phong (`Phong`)
-- **Script:** `ket-qua/checks.py`
-- **Công cụ đo:** `scripts/script_eval.py` (đo trên snapshot trước khi sửa `_T.csv` & `_K1.csv`, không đo trên `_K2.csv`)
+**Phụ trách script** Vinh
+**Mã nguồn** `ket-qua/checks.py`
+**Công cụ đo** `scripts/script_eval.py`
 
-## 1. Danh sách luật trong `checks.py` (yêu cầu ≥ 6 luật)
+| Luật | Mã | Điều kiện gắn cờ |
+| --- | --- | --- |
+| R_DAY | E2 | Đáy cách mặt đất ước lượng hơn 0,30 m |
+| R_SIZE | E3 | Kích thước vượt khoảng lớp với dung sai 15% |
+| R_PTS | E6 | Dưới 5 điểm LiDAR trong hộp |
+| R_OVERLAP | E6 | IoU mặt bằng lớn hơn 0,30 và các hộp giao nhau theo trục z |
+| R_GROUND_GHOST | E6 | Ít nhất 12 điểm và hơn 85% điểm cách mặt đất ước lượng tối đa 0,15 m |
+| R_YAW_ALIGN | E1 | Car, Truck hoặc Bus ít che khuất, ít nhất 20 điểm trên nền, trục PCA lệch hơn 30° |
+| R_CENTER_SHIFT | E7 | Ít nhất 20 điểm trên nền, hộp ít che khuất và trung vị XY lệch tâm hơn 0,45 m |
 
-| Luật | Nguồn | Mã lỗi gắn cờ | Tiêu chí / Ngưỡng đo | Căn cứ chọn luật (từ audit vòng 1 / guideline) |
-| --- | --- | :---: | --- | --- |
-| `R_DAY` | Starter | `E2` | `|bottom - ground_z| > 0,3 m` | Quy tắc đáy chạm mặt đường |
-| `R_SIZE` | Starter | `E3` | Ngoài khoảng Bảng 4.3 ±15% (cập nhật theo Đơn A/B nếu có) | Quy tắc kích thước chuẩn VF |
-| `R_PTS` | Starter | `E6` | Số điểm LiDAR trong hộp `< 5` | Hộp thưa điểm / nghi hộp ma |
-| `R_[TODO_1]` | Nhóm viết | `[TODO]` | `[TODO]` | `[TODO]` |
-| `R_[TODO_2]` | Nhóm viết | `[TODO]` | `[TODO]` | `[TODO]` |
-| `R_[TODO_3]` | Nhóm viết | `[TODO]` | `[TODO]` | `[TODO]` |
+PCA cho biết trục của cụm điểm. Cần đối chiếu camera để biết đầu và đuôi vật.
 
-## 2. Kết quả đo Vòng 1 (`script_eval_r1.json`)
+## Chạy trên pre-label L2
 
-- **Snapshot đã chạy:** 10 file (`r1_L{1..5}_T.csv`, `r1_L{1..5}_K1.csv`)
-- **Tổng quan:** Khớp = `[TODO]` · Audit so được = `[TODO]` · Audit ngoài mẫu (E5/không có ID) = `[TODO]` · Cờ duy nhất = `[TODO]`
-- **Recall tổng:** `[TODO: tử/mẫu = giá trị hoặc null]`
-- **Precision tối thiểu tổng:** `[TODO: tử/mẫu = giá trị hoặc null]` *(lưu ý: đây là cận dưới vì cờ không có trong audit có thể là lỗi người kiểm bỏ sót)*
+PointPillars Day 14 với cấu hình nhóm (score_thr=0,5) tạo **82 hộp** trên sáu khung L2, gồm 65 Car, 13 Cyclist, 4 Pedestrian. Kiểm tra tập pre-label tạo **97 cờ trên 70 hộp**.
 
-### 2.1 Theo mã lỗi (Vòng 1)
+| Khung | Số hộp | Số cờ |
+| --- | ---: | ---: |
+| s02f05 | 17 | 20 |
+| s02f15 | 18 | 21 |
+| s02f25 | 16 | 18 |
+| s02f35 | 11 | 17 |
+| s02f45 | 10 | 10 |
+| s02f55 | 10 | 11 |
 
-| Mã lỗi | Audit so được | Số cờ | Khớp | Recall (`tử/mẫu`) | Precision tối thiểu (`tử/mẫu`) | Ghi chú (giải thích nếu `null`) |
-| :---: | ---: | ---: | ---: | --- | --- | --- |
-| `E1` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `E2` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `E3` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `E6` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `E7` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
+Số cờ theo luật: R_CENTER_SHIFT 62, R_DAY 27, R_YAW_ALIGN 7, R_SIZE 1. Tệp `local/flags_r0_L2.csv` ghi toàn bộ cờ với ID cục bộ của pre-label.
 
-### 2.2 Theo từng luật (Vòng 1)
+## Kiểm thử
 
-| Luật | Số cờ | Khớp audit | Precision tối thiểu (`tử/mẫu`) | Nhận xét (tốt / hay cờ nhầm vì sao) |
-| --- | ---: | ---: | --- | --- |
-| `R_DAY` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `R_SIZE` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `R_PTS` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `R_[TODO_1]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `R_[TODO_2]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `R_[TODO_3]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
+Đã chạy qua 15 kiểm thử của repo và 10 kiểm thử hình học tự tạo. Các ca gồm chồng hộp, hai hộp tiếp giáp, hai hộp tách theo trục z, cụm điểm sát đất, trục PCA lệch, hướng đối nhau và cụm điểm lệch tâm. Số ca tự tạo được ghi riêng với số cờ trên dữ liệu L2.
 
-## 3. Minh họa cờ đúng, cờ nhầm & ca tự tạo (nếu thiếu ca thật)
+## Đo hai vòng và vận hành QC
 
-### Cờ đúng (tối đa 3 ví dụ từ dữ liệu thật)
-1. `[TODO: snapshot, frame, box_id, lớp, luật gắn cờ, kết quả đối chiếu audit/bev_viz]`
-2. `[TODO]`
-3. `[TODO]`
+| Vòng | Snapshot trước kiểm cần chấm | Recall / precision |
+| --- | --- | --- |
+| 1 | `r1_L*_T.csv`, `r1_L*_K1.csv` | Chờ nhật ký và snapshot của nhóm |
+| 2 | `r2_L*_T.csv`, `r2_L*_K1.csv` | Chờ nhật ký và snapshot của nhóm |
 
-### Cờ nhầm (tối đa 2 ví dụ đã soi lại bằng `bev_viz.py`)
-1. `[TODO: snapshot, frame, box_id, lớp, luật cờ nhầm, giải thích nguyên nhân sau khi mở bev_viz]`
-2. `[TODO]`
+Nhánh audit được kiểm tra hiện có tiêu đề CSV. Khi có dữ liệu thực, recall lấy số cờ khớp chia cho số lỗi audit đối chiếu được. Precision tối thiểu lấy số cờ khớp chia cho số cờ duy nhất. Mở các cờ chưa khớp bằng BEV trên đúng snapshot trước khi kết luận. Mẫu số bằng 0 được báo là `null`.
 
-### Minh họa luật mới (ghi riêng ngoài số đo nếu thiếu ca thật)
-- `[TODO: ghi rõ ca thật hoặc ca tự tạo kiểm thử cho từng luật mới để chứng minh luật hoạt động đúng]`
+Ưu tiên rà lỗi E7 vì luật lệch tâm tạo nhiều cờ nhất. Với vật bị che hoặc point cloud tập trung trên một mặt, đối chiếu thêm camera trước khi sửa hộp. Chỉnh ngưỡng vòng 2 sau khi Coach duyệt yêu cầu thay đổi.
 
-## 4. Cập nhật theo Đơn đổi yêu cầu & Vận hành Cổng QC Vòng 2 (`script_eval_r2.json`)
 
-- **Thay đổi trong `checks.py` cho vòng 2:** `[TODO: mô tả ngưỡng/luật chỉnh theo Đơn A hoặc Đơn B và các CR đã duyệt]`
-- **Tổng số cờ trước cổng QC vòng 2:** `[TODO]` · **Đã sửa:** `[TODO]` · **Giữ lại có lý do:** `[TODO]` (nêu rõ frame, box_id, lý do).
-- **Recall tổng vòng 2:** `[TODO: tử/mẫu]` · **Precision tối thiểu vòng 2:** `[TODO: tử/mẫu]`.
-- **Kết luận về luật bắt tốt nhất & hạn chế của script:** `[TODO: mọi kết luận đều kèm số liệu]`
+## QC vòng 1 trên các bản tác giả đã có
+
+Đã chạy `checks.py` trên bốn bản `r1_L*_T.csv` và dữ liệu VF. Phạm vi kiểm là tâm hộp cách LiDAR tối đa 50 m. Các cờ cần được đối chiếu với nhật ký và ảnh trước khi ghi nhận lỗi.
+
+| Phần việc | Nguồn snapshot | Frame | Tổng hộp | Hộp trong phạm vi | Số cờ |
+| --- | --- | ---: | ---: | ---: | ---: |
+| L1 | `feat/hoso-tien`, `d0e32b5` | 6 | 57 | 57 | 52 |
+| L2 | CVAT local, Task #39, bản tác giả của Vinh | 6 | 60 | 58 | 65 |
+| L4 | `feat/audit-phong`, `1a5a725` | 6 | 81 | 75 | 65 |
+| L5 | `feat/qa-khoa`, `bccdd20` | 6 | 96 | 96 | 46 |
+| **Tổng** | 4 phần việc | **24** | **294** | **286** | **228** |
+
+R_CENTER_SHIFT tạo 206/228 cờ, R_YAW_ALIGN tạo 9, R_DAY tạo 11 và R_SIZE tạo 2. Hộp 4467 ở `s02f35` minh họa vấn đề của R_DAY. Mặt đường cạnh thân xe ở khoảng −1,8 m trong khi script ước lượng −13,18 m. Với R_CENTER_SHIFT, các điểm LiDAR dồn về mặt xe gần cảm biến có thể làm trung vị lệch khỏi tâm. Ca `s02f15/4436` cần đối chiếu ảnh và hai biên thân trước khi dịch hộp.
+
+Đối chiếu các nhánh nhóm ở các mốc trên cho thấy còn thiếu bản tác giả L3, các bản K1 để đánh giá vòng 1 và các dòng audit đã xác nhận. Chưa tính recall hoặc precision chính thức. Vòng 2 cần guideline đã duyệt và các snapshot theo lịch vòng 2. Dùng nhật ký do thành viên kiểm thực tế xác nhận khi nối theo `frame`, `box_id`, `luot` và `ma_loi`.
+
+Đã chạy lại bộ kiểm thử của repo ở chế độ UTF-8 và đạt 15/15.
