@@ -1,0 +1,36 @@
+{
+  "loi_tac_gia": [
+    {
+      "tac_gia": "Phong",
+      "ma_loi": "E3",
+      "so_loi": 1
+    },
+    {
+      "tac_gia": "Phong",
+      "ma_loi": "E8",
+      "so_loi": 2
+    },
+    {
+      "tac_gia": "Quy",
+      "ma_loi": "E7",
+      "so_loi": 1
+    },
+    {
+      "tac_gia": "Quy",
+      "ma_loi": "E8",
+      "so_loi": 1
+    }
+  ],
+  "loi_con_ton_sau_k1": [
+    {
+      "k1": "Khoa",
+      "ma_loi": "E7",
+      "so_loi": 1
+    },
+    {
+      "k1": "Tien",
+      "ma_loi": "E8",
+      "so_loi": 1
+    }
+  ]
+}
