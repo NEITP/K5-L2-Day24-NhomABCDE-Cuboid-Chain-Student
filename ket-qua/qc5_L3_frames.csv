@@ -1,0 +1,3 @@
+lat,frame,finding_id,trang_thai,class,dist_m,ma_loi,muc,rule_id,bang_chung,nguoi_kiem,nguoi_phan_xu,ghi_chu
+L3,s03f25,F-L3-01,dat_khong_e5,,,,,R-ABCDE-04,"Quét đủ 7 camera và LiDAR trong <= 30,0 m, không sót vật thể",Khoa,,"Phùng Danh Khoa xác nhận đạt quét E5 vòng 2 (Đơn A): đủ 5 xe trong <= 30,0 m, không sót vật thể"
+L3,s03f35,F-L3-02,dat_khong_e5,,,,,R-ABCDE-04,"Quét đủ 7 camera và LiDAR trong <= 30,0 m, không sót vật thể",Khoa,,"Phùng Danh Khoa xác nhận đạt quét E5 vòng 2 (Đơn A): đủ Car, Cyclist, Pedestrian trong <= 30,0 m, không sót vật thể"

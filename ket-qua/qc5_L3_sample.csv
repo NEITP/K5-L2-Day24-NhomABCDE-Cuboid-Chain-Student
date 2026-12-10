@@ -1,0 +1,13 @@
+qc_id,lat,frame,box_id,class,dist_m,dung_sai,ma_loi,muc,rule_id,ambiguous_pending,ghi_chu
+QC-L3-01,L3,s03f05,3002,Car,10.59,±5%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±5%, không che khuất (Phùng Danh Khoa kiểm)"
+QC-L3-02,L3,s03f05,3086,Cyclist,9.80,±10%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±10%, occluded=1 khớp camera (Phùng Danh Khoa kiểm)"
+QC-L3-03,L3,s03f15,3016,Car,16.30,±5%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±5%, occluded=1 khớp camera (Phùng Danh Khoa kiểm)"
+QC-L3-04,L3,s03f15,3019,Truck,7.35,±5%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±5%, không che khuất (Phùng Danh Khoa kiểm)"
+QC-L3-05,L3,s03f25,3035,Car,28.84,±5%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±5%, occluded=1 khớp camera (Phùng Danh Khoa kiểm)"
+QC-L3-06,L3,s03f25,3087,Car,27.39,±5%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±5%, occluded=1 khớp camera (Phùng Danh Khoa kiểm)"
+QC-L3-07,L3,s03f35,3039,Car,8.20,±5%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±5%, không che khuất (Phùng Danh Khoa kiểm)"
+QC-L3-08,L3,s03f35,3080,Pedestrian,13.01,±10%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±10%, không che khuất (Phùng Danh Khoa kiểm)"
+QC-L3-09,L3,s03f45,3051,Car,13.84,±5%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±5%, không che khuất (Phùng Danh Khoa kiểm)"
+QC-L3-10,L3,s03f45,3054,Cyclist,8.33,±10%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±10%, không che khuất (Phùng Danh Khoa kiểm)"
+QC-L3-11,L3,s03f55,3063,Car,9.69,±5%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±5%, không che khuất (Phùng Danh Khoa kiểm)"
+QC-L3-12,L3,s03f55,3069,Cyclist,15.36,±10%,,,,no,"Đạt v1 Đơn A: đáy sát mặt đường, hướng khớp camera, cỡ trong ±10%, không che khuất (Phùng Danh Khoa kiểm)"
