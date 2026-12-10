@@ -76,3 +76,7 @@ Vinh xác nhận Phong đã duyệt lượt K2. Đã xuất trạng thái đang 
 Đã kiểm 58 hộp có tâm trong phạm vi 50 m và ghi 65 cờ. Cờ cần được đối chiếu với dữ liệu và nhật ký lỗi đã xác nhận. Nhánh audit của nhóm hiện mới có tiêu đề. Chưa tính recall và precision chính thức.
 
 Chi phí sửa L2 theo công thức đề bài là 19,0 đơn vị so với 60 đơn vị vẽ lại, tương ứng giảm 68,3% chi phí quy ước. Đây là phép đo từ prelabel gốc đến bản được duyệt, theo ghép hộp của `scripts/prelabel.py cost`.
+
+### Mục tiêu vòng 2 của Vinh
+
+Ở K2, R_CENTER_SHIFT phát 48 cờ E7 trên 58 hộp trong phạm vi, tức 8,28 cờ trên 10 hộp. Đề xuất kiểm độ phủ điểm ở hai phía trước khi dùng trung vị XY. Mục tiêu tối đa 40 cờ trên cùng 58 hộp (6,90 cờ trên 10 hộp) và giữ khả năng phát hiện các ca E7 xác nhận trong audit. Trạng thái chờ duyệt. Các phép đo theo phạm vi hoặc dung sai mới sẽ được báo riêng.
