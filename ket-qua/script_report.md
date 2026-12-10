@@ -123,3 +123,22 @@ Cổng QC tạo **20 cờ E7**. Cả 20 ID nằm trong nhóm cờ E7 được b�
 Chạy profile v1 trên ba bản vòng 2 của L3 ở commit `0099110` được 49 hộp mỗi bản và lần lượt 12, 11, 11 cờ ở T, K1, K2. Đây là số vận hành QC. Nhánh audit hiện chưa đủ dữ liệu để tính recall và precision chính thức trên toàn nhóm.
 
 [Cờ L2 vòng 2](flags_r2_L2_T.csv) · [Ghi chú kiểm chéo](ghi_chu_kiem_cheo_vinh.md) · [Nội dung slide 4](slide4_script_vinh.md). Các lượt K1/K2 cần bản xuất từ đúng người giữ task. Đã chạy 22 kiểm thử, gồm kiểm phạm vi 30 m, dung sai theo lớp và điều kiện hộp ma.
+
+## Đo phần có đủ dữ liệu thật từ các nhánh nhóm
+
+Đã dùng bản trước sửa T/K1 với audit đúng phần việc và đúng lượt trong lịch của Tiến tại `1da7f0c`. Vòng 1 dùng `v0`. Vòng 2 dùng `v1`.
+
+| Phạm vi đã chạy | Audit so được | Cờ duy nhất | Cờ khớp | Recall | Precision tối thiểu |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vòng 1 · L3, L4 | 15 | 122 | 4 | 4/15 = 26,7% | 4/122 = 3,3% |
+| Vòng 2 · L3 | 2 | 23 | 0 | 0/2 = 0% | 0/23 = 0% |
+
+Nguồn là audit và snapshot L3 trên nhánh Quý tại `630819c`, cùng audit và snapshot L4 vòng 1 trên nhánh Phong tại `e3df6c7`. Tất cả 17 dòng audit trong phép đo nối được với ID của snapshot trước sửa. Các cờ ngoài audit cần đối chiếu thêm trước khi xem là cờ nhầm.
+
+- **R_DAY** khớp 3/3 ca đáy được ghi trong audit vòng 1. Trong 4 cờ của luật có 3 cờ khớp, precision tối thiểu 75%.
+- **R_CENTER_SHIFT** khớp một ca L4 `s04f05/4857` ở vòng 1. Vòng 2 bỏ sót `s03f15/3021`: audit xác nhận lệch tâm 0,340 m, còn phép đo bằng trung điểm phân vị trên điểm trong hộp cho 0,299 m, sát dưới ngưỡng 0,30 m.
+- **R_GROUND_GHOST v0** bỏ sót hộp ma `s03f35/3044` có 11 điểm vì yêu cầu ít nhất 12 điểm. Đơn A loại hộp này ở vòng 2 theo khoảng cách 41 m. Trường hợp E8 ở L3 vòng 2 cần ảnh camera vì script hiện chưa có luật đo che khuất.
+
+[Kết quả vòng 1](script_eval_r1_phan_du_lieu.json) · [Kết quả vòng 2](script_eval_r2_phan_du_lieu.json). Đây là kết quả trên phần đã có audit, chưa phải phép đo toàn nhóm.
+
+Đã xác minh hai bản L1 của Vinh trên nhánh Tiến tại `1da7f0c`: K1 vòng 1 có 8 hộp được chỉnh và K2 vòng 2 có 5 hộp chỉnh z. [Đối chiếu thay đổi L1](review_delta_L1_vinh.csv)
