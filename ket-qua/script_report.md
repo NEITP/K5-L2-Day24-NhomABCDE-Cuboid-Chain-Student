@@ -68,3 +68,11 @@ R_CENTER_SHIFT tạo 206/228 cờ, R_YAW_ALIGN tạo 9, R_DAY tạo 11 và R_SIZ
 ### Snapshot K1 của L2
 
 Vinh xác nhận Quý đã đồng ý với lượt K1. Đã xuất bản hiện tại của CVAT Task #39 thành `r1_L2_K1.csv`. So sánh với `r1_L2_T.csv` cho 60 hộp trên 6 frame, 0 thêm, 0 xóa và 0 chỉnh theo ID, lớp, tọa độ, kích thước, hướng và cờ che khuất. Audit lỗi của người kiểm chưa có trên nhánh nhóm. Bản K1 là đầu vào chuyển Phong kiểm K2.
+
+### Chốt snapshot K2 của L2
+
+Vinh xác nhận Phong đã duyệt lượt K2. Đã xuất trạng thái đang lưu ở CVAT Task #39 thành `r1_L2_K2.csv`. Bản K2 gồm 60 hộp trên 6 frame và trùng K1 theo ID, lớp, tọa độ, kích thước, góc xoay và cờ che khuất.
+
+Đã kiểm 58 hộp có tâm trong phạm vi 50 m và ghi 65 cờ. Cờ cần được đối chiếu với dữ liệu và nhật ký lỗi đã xác nhận. Nhánh audit của nhóm hiện mới có tiêu đề. Chưa tính recall và precision chính thức.
+
+Chi phí sửa L2 theo công thức đề bài là 19,0 đơn vị so với 60 đơn vị vẽ lại, tương ứng giảm 68,3% chi phí quy ước. Đây là phép đo từ prelabel gốc đến bản được duyệt, theo ghép hộp của `scripts/prelabel.py cost`.
