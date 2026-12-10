@@ -77,3 +77,43 @@
 - Chuẩn bị số liệu **Slide 4 (Script: luật bắt tốt nhất, recall/precision, phân tích cờ nhầm)** gửi cho **Tiến** ghép vào `present.pdf`.
 - Làm **Exit Ticket** cá nhân (3 câu).
 - Push branch `feat/script-vinh` và mở PR về `main` (kiểm tra chắc chắn không commit thư mục `ket-qua/bev/`).
+
+---
+
+## 3. Gói 6 frame được chia từ `Data-VF.zip` (phần việc `L2` · `sequence_02`)
+
+> `SHA256` danh sách 30 frame toàn nhóm: `8ded3676e855b847001545205b205eb5ab9c10e0bdc6a369200ee16f19e12e29`
+> *(Lưu ý: `Data-VF.zip` có đặt mật khẩu giải nén của Coach; giải nén xong vào `data/Data-VF` trước khi chạy lệnh.)*
+
+| Mã frame | Tệp LiDAR `.bin` tương ứng |
+| :---: | --- |
+| `s02f05` | `sequence_02/lidar/1616618398500.bin` |
+| `s02f15` | `sequence_02/lidar/1616618408499.bin` |
+| `s02f25` | `sequence_02/lidar/1616618418500.bin` |
+| `s02f35` | `sequence_02/lidar/1616618429001.bin` |
+| `s02f45` | `sequence_02/lidar/1616618438999.bin` |
+| `s02f55` | `sequence_02/lidar/1616618450000.bin` |
+
+### Nội dung file `frames_L2.txt` (tạo trong repo Day 14 để dựng task & chạy PointPillars)
+
+```text
+s02f05
+s02f15
+s02f25
+s02f35
+s02f45
+s02f55
+```
+
+### Lệnh dựng task CVAT 3D & nạp pre-label cho `L2`
+
+```sh
+# 1. Tại thư mục repo Day 14:
+python scripts/vf_cvat.py prelabel --student DAY24-NhomABCDE-L2 --task A --data "DUONG_DAN_DATA_VF" --frames frames_L2.txt --host http://localhost:8080 --user TEN_DANG_NHAP
+python scripts/pp_prelabel.py --data "DUONG_DAN_DATA_VF" --frames frames_L2.txt --out local/pp_L2.json
+
+# 2. Chép local/pp_L2.json sang repo Day 24 rồi chạy:
+python scripts/prelabel.py to-csv local/pp_L2.json --out local/pre_L2.csv
+python scripts/prelabel.py push local/pre_L2.csv --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L2>
+python scripts/export_snapshot.py --host http://localhost:8080 --user TEN_DANG_NHAP --task <TASK_ID_L2> --out ket-qua/snapshots/r0_L2.csv
+```
