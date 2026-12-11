@@ -26,14 +26,14 @@
 - **Đề xuất áp dụng (`da_duyet` trong `cr_form.csv`):** `ĐX-01` (hộp ma mặt đường `rule_ground_ghost`), `ĐX-02` (siết đáy `≤ 0,20 m` qua góc Side + cổng QC), `ĐX-04` (**Đơn A**: `≤ 30,0 m`, `±5%` / `±10%`).
 - **Đề xuất chờ duyệt (`cho_duyet` — KHÔNG áp dụng ở vòng 2):** `ĐX-03` (`[R-ABCDE-05]`, ca người dừng xe 2 bánh chống chân) → đánh dấu `ambiguous_pending=yes` trong `qc5.csv` (2 ca tại L3).
 
-| Phần việc | Tác giả (`T`) | `K1` (r2) | `K2` (r2) | `r2_T` | `r2_K1` | `r2_K2` (bản v1) | Trạng thái trên `main` |
+| Phần việc | Tác giả (`T`) | `K1` (r2) | `K2` (r2) | `r2_T` | `r2_K1` | `r2_K2` (bản v1) | Trạng thái bàn giao |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- |
 | L1 | Tien | Quy | Vinh | 42 | 42 | **42** | Đủ 7/7 snapshot |
-| L2 | Vinh | Phong | Quy | 39 | *(chờ Vinh)* | *(chờ Vinh)* | Đã có 5/7 (`r2_L2_T` xong) |
+| L2 | Vinh | Phong | Quy | 39 | 39 | **39** | [7/7 tệp, K1 và K2 ngoại tuyến chờ xác nhận](snapshots/README.md) |
 | L3 | Quy | Khoa | Phong | 49 | 49 | **49** | Đủ 7/7 snapshot |
 | L4 | Phong | Tien | Khoa | 42 | 42 | **42** | Đủ 7/7 snapshot |
 | L5 | Khoa | Vinh | Tien | 46 | 46 | **46** | Đủ 7/7 snapshot |
-| **Tổng** | — | — | — | **218** | **179** *(4/5 phần)* | **179** *(4/5 phần)* | **33/35 snapshot** |
+| **Tổng** | — | — | — | **218** | **218** | **218** | **35/35 tệp**, gồm 2 bản L2 chờ xác nhận |
 
 ## 3. Khóa phiên bản v1, Nghiệm thu QC 5 & Tự kiểm `labkit`
 
@@ -41,9 +41,9 @@
 - **Tổng hợp nghiệm thu QC 5 (`ket-qua/decision.md` & `ket-qua/qc5.pdf`):**
   - Mẫu cuboid `qc5.csv`: **64 hộp** (`≥ 60`, `minPart = 12`, `traps = 15`, `Truck/Bus = 8`), `0` lỗi nặng, `3/64 = 4,69%` lỗi chính (CI Wilson 95%: `1,6–12,9%`), `2` ca chờ phân xử `ĐX-03`.
   - Quét frame `qc5-frames.csv`: **6/6 frame** (`≥ 1` frame/phần việc), **`0/6` frame có E5** (`0` E5 nặng).
-  - **Quyết định hiện tại:** **`Hold`** (chờ đủ `r2_L2_{K1,K2}.csv` của L2 và Coach đóng `ĐX-03`).
+  - **Quyết định hiện tại** vẫn là **Hold**. Phong và Quý cần đối chiếu L2 trên CVAT, QA cần kiểm lại mẫu trên bản khóa và Coach cần phân xử ĐX-03.
 - **Chi phí sửa pre-label & hiệu suất toàn nhóm:** `Kept=128`, `Edited=51`, `Deleted=222`, `Added=39` → `chi_phi_sua = 131,1` (tiết kiệm **39,9%**); hiệu suất **`153,88` cuboid/giờ** (`218` hộp / `85` phút).
-- **Kết quả kiểm tra tự động trên `main`:**
+- **Kết quả kiểm tra cấu trúc trên nhánh bàn giao của Vinh**
   - `python -m labkit --checkpoint round-1`: **PASS (`rc=0`)** — Đủ 100% cấu trúc mốc vòng 1.
   - `python -m unittest discover tests`: **PASS 22/22 test (`rc=0`)**.
-  - `python -m labkit --checkpoint qc` & `--checkpoint submit`: Đạt 100% toàn bộ 18/18 tệp hồ sơ/CSV/code/PDF và 33/35 snapshot; chỉ còn thiếu đúng 2 tệp `r2_L2_K1.csv`, `r2_L2_K2.csv` từ `feat/script-vinh`.
+  - `python -m labkit --checkpoint qc` và `python -m labkit --checkpoint submit` đều đạt `rc=0`. Labkit kiểm tra cấu trúc tệp. Việc phê duyệt của người kiểm được theo dõi riêng.
