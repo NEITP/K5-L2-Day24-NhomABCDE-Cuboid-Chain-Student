@@ -1,0 +1,5 @@
+round,lat,frame,box_id,pass_stage,field,before,after,source_commit
+1,L5,s05f05,p11,K2,z,-1.1200,-0.9100,5b2a469
+1,L5,s05f15,p17,K2,z,-0.2800,-0.0010,5b2a469
+2,L5,s05f45,p11,K1,occluded,0,1,5b2a469
+2,L5,s05f45,p4,K1,occluded,0,1,5b2a469

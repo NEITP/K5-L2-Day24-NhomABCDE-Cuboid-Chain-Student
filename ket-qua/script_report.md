@@ -4,6 +4,51 @@
 **Mã nguồn** `ket-qua/checks.py`
 **Công cụ đo** `scripts/script_eval.py`
 
+## Đo trên cả 5 phần việc
+
+Dùng lịch và nhật ký tổng hợp tại 02e7018. Mỗi vòng chạy đủ 10 bản trước sửa, kể cả phần việc chưa có dòng audit. Lượt 2 đối chiếu với T, lượt 3 với K1, ghép theo tên bản, frame, ID và mã lỗi. Mỗi khóa cờ chỉ tính một lần. **Vòng 2 tạm tính** vì [K1 và K2 của L2](snapshots/README.md) là bản ngoại tuyến chờ người kiểm xác nhận. K2 chỉ dùng để soát kết quả sau chỉnh.
+
+| Vòng | Dòng audit | Ngoài mẫu | Recall | Precision tối thiểu | Tệp đối chiếu |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1 · v0, 50 m | 43 | 9 | **15/34 = 44,1%** | **15/315 = 4,8%** | [JSON](script_eval_r1.json) · [Cờ](flags_eval_r1.csv) |
+| 2 · v1, 30 m | 5 | 0 | **0/5 = 0%** | **0/179 = 0%** | [JSON](script_eval_r2.json) · [Cờ](flags_eval_r2.csv) |
+
+Vòng 1 loại 8 E6 nằm ngoài 50 m và 1 E5 chưa có hộp để ghép ID. Vòng 2 chỉ có audit L3 và L4. Cờ chưa khớp cần kiểm lại trên ảnh và cụm điểm. Không thể suy ra tỷ lệ báo nhầm hay kết luận chất lượng tăng giảm từ hai tỷ lệ trên vì phạm vi và độ phủ audit đã thay đổi. Khi mẫu số bằng 0, JSON ghi `null`.
+
+| Phần việc | Cờ T / K1 vòng 1 | Cờ T / K1 vòng 2 |
+| --- | ---: | ---: |
+| L1 | 32 / 27 | 27 / 22 |
+| L2 | 38 / 38 | 20 / 13 |
+| L3 | 18 / 15 | 12 / 11 |
+| L4 | 44 / 45 | 26 / 26 |
+| L5 | 30 / 28 | 12 / 10 |
+
+### Vì sao cờ khớp hoặc bỏ sót
+
+- **R_DAY** khớp nhiều ca nhất vòng 1, recall E2 là 13/15 và precision tối thiểu là 13/24. Hai ca L1 lệch 0,264 và 0,262 m vượt mục tiêu 0,20 m nhưng vẫn dưới ngưỡng lỗi cứng 0,30 m.
+- **R_SIZE** khớp 1/9 ca E3 vòng 1 với 1/4 cờ. Vòng 2, chiều cao xe L4 số 4853 là 2,137 m, còn trong trần 2,205 m. Người kiểm chỉnh cho sát xe nên phép kiểm giới hạn lớp bỏ sót ca này.
+- **R_CENTER_SHIFT** khớp 1/1 lỗi E7 vòng 1 với 1/287 cờ. Vòng 2 có 179 cờ E7, không khớp ca duy nhất trong audit. Bản K1 L3 số 3021 đã bật che khuất nên luật bỏ qua ngay từ đầu. Tọa độ x trong CSV là 3,06 m, cần đối chiếu với mô tả thay đổi từ 2,72 m của audit.
+- **R_YAW_ALIGN** không phân biệt hai hướng cách nhau 180° khi dùng PCA. Hộp 4395 cần camera để xác định đầu xe. Ba E8 vòng 2 cũng cần bằng chứng camera, ngoài phạm vi bảy luật LiDAR.
+- **R_PTS, R_OVERLAP và R_GROUND_GHOST** không khớp 5 ca E6 trong mẫu vòng 1. Ví dụ L3 số 3044 có 11 điểm, dưới mức tối thiểu 12 của luật hộp ma v0 nhưng trên ngưỡng ít điểm. Hộp này ở 41 m, ngoài phạm vi v1. Không tính ca minh họa vào kết quả thực tế.
+
+### Kiểm lại và tái lập
+
+Bộ kiểm thử gồm 22 ca. Các ca hình học kiểm riêng điểm tập trung một mặt, trục PCA, độ phủ, nhiễu nền, kích thước, biên 30 m và phân vị chiều cao hộp ma. Đối chiếu [L1 và L5](ghi_chu_kiem_cheo_vinh.md) theo từng ID trong frame. Xem [nội dung slide 4](slide4_script_vinh.md).
+
+Tại thư mục gốc, đặt biến PowerShell `$vf` trỏ tới thư mục chứa sequence_01…05 rồi chạy lệnh sau.
+
+```powershell
+foreach ($n in 1,2) {
+    $lich = if ($n -eq 1) { "schedule.csv" } else { "schedule_r2.csv" }
+    python scripts/script_eval.py ket-qua/checks.py "ket-qua/audit_log_r$n.csv" --snapshots ket-qua/snapshots --schedule "ket-qua/$lich" --data-vf $vf --round $n --flags-out "ket-qua/flags_eval_r$n.csv" --out "ket-qua/script_eval_r$n.json"
+}
+python -m labkit --checkpoint submit
+```
+
+## Bảy luật kiểm tra
+
+Bảng dưới mô tả v0 sau khi chỉnh theo phản hồi. Vòng 2 áp dụng các thay đổi ở mục Đơn A.
+
 | Luật | Mã | Điều kiện gắn cờ |
 | --- | --- | --- |
 | R_DAY | E2 | Đáy cách mặt đất ước lượng hơn 0,30 m sau khi lọc nhiễu thấp dưới nền VF |
@@ -16,9 +61,9 @@
 
 PCA cho biết trục của cụm điểm. Cần đối chiếu camera để biết đầu và đuôi vật.
 
-## Chạy trên pre-label L2
+## Mốc lịch sử trước khi sửa luật trên pre-label L2
 
-PointPillars Day 14 với cấu hình nhóm (score_thr=0,5) tạo **82 hộp** trên sáu khung L2, gồm 65 Car, 13 Cyclist, 4 Pedestrian. Kiểm tra tập pre-label tạo **97 cờ trên 70 hộp**.
+PointPillars Day 14 với cấu hình nhóm (score_thr=0,5) tạo **82 hộp** trên sáu khung L2, gồm 65 Car, 13 Cyclist, 4 Pedestrian. [Bản kiểm cũ](flags_L2_r0.csv) trên pre-label tạo **97 cờ trên 70 hộp**.
 
 | Khung | Số hộp | Số cờ |
 | --- | ---: | ---: |
@@ -31,60 +76,7 @@ PointPillars Day 14 với cấu hình nhóm (score_thr=0,5) tạo **82 hộp** t
 
 Số cờ theo luật: R_CENTER_SHIFT 62, R_DAY 27, R_YAW_ALIGN 7, R_SIZE 1. Danh sách cờ đi kèm dùng ID xuất trực tiếp từ CVAT.
 
-## Kiểm thử
-
-Đã chạy qua 15 kiểm thử của repo và 10 kiểm thử hình học tự tạo. Các ca gồm chồng hộp, hai hộp tiếp giáp, hai hộp tách theo trục z, cụm điểm sát đất, trục PCA lệch, hướng đối nhau và cụm điểm lệch tâm. Số ca tự tạo được ghi riêng với số cờ trên dữ liệu L2.
-
-## Đo hai vòng và vận hành QC
-
-| Vòng | Snapshot trước kiểm cần chấm | Recall / precision |
-| --- | --- | --- |
-| 1 | `r1_L*_T.csv`, `r1_L*_K1.csv` | Chờ nhật ký và snapshot của nhóm |
-| 2 | `r2_L*_T.csv`, `r2_L*_K1.csv` | Chờ nhật ký và snapshot của nhóm |
-
-Nhánh audit được kiểm tra hiện có tiêu đề CSV. Khi có dữ liệu thực, recall lấy số cờ khớp chia cho số lỗi audit đối chiếu được. Precision tối thiểu lấy số cờ khớp chia cho số cờ duy nhất. Mở các cờ chưa khớp bằng BEV trên đúng snapshot trước khi kết luận. Mẫu số bằng 0 được báo là `null`.
-
-Ưu tiên rà lỗi E7 vì luật lệch tâm tạo nhiều cờ nhất. Với vật bị che hoặc point cloud tập trung trên một mặt, đối chiếu thêm camera trước khi sửa hộp. Chỉnh ngưỡng vòng 2 sau khi Coach duyệt yêu cầu thay đổi.
-
-
-## QC vòng 1 trên các bản tác giả đã có
-
-Đã chạy `checks.py` trên bốn bản `r1_L*_T.csv` và dữ liệu VF. Phạm vi kiểm là tâm hộp cách LiDAR tối đa 50 m. Các cờ cần được đối chiếu với nhật ký và ảnh trước khi ghi nhận lỗi.
-
-| Phần việc | Nguồn snapshot | Frame | Tổng hộp | Hộp trong phạm vi | Số cờ |
-| --- | --- | ---: | ---: | ---: | ---: |
-| L1 | `feat/hoso-tien`, `d0e32b5` | 6 | 57 | 57 | 52 |
-| L2 | CVAT local, Task #39, bản tác giả của Vinh | 6 | 60 | 58 | 65 |
-| L4 | `feat/audit-phong`, `1a5a725` | 6 | 81 | 75 | 65 |
-| L5 | `feat/qa-khoa`, `bccdd20` | 6 | 96 | 96 | 46 |
-| **Tổng** | 4 phần việc | **24** | **294** | **286** | **228** |
-
-R_CENTER_SHIFT tạo 206/228 cờ, R_YAW_ALIGN tạo 9, R_DAY tạo 11 và R_SIZE tạo 2. Hộp 4467 ở `s02f35` minh họa vấn đề của R_DAY. Mặt đường cạnh thân xe ở khoảng −1,8 m trong khi script ước lượng −13,18 m. Với R_CENTER_SHIFT, các điểm LiDAR dồn về mặt xe gần cảm biến có thể làm trung vị lệch khỏi tâm. Ca `s02f15/4436` cần đối chiếu ảnh và hai biên thân trước khi dịch hộp.
-
-Đối chiếu các nhánh nhóm ở các mốc trên cho thấy còn thiếu bản tác giả L3, các bản K1 để đánh giá vòng 1 và các dòng audit đã xác nhận. Chưa tính recall hoặc precision chính thức. Vòng 2 cần guideline đã duyệt và các snapshot theo lịch vòng 2. Dùng nhật ký do thành viên kiểm thực tế xác nhận khi nối theo `frame`, `box_id`, `luot` và `ma_loi`.
-
-Đã chạy lại bộ kiểm thử của repo ở chế độ UTF-8 và đạt 15/15.
-
-### Snapshot K1 của L2
-
-Vinh xác nhận Quý đã đồng ý với lượt K1. Đã xuất bản hiện tại của CVAT Task #39 thành `r1_L2_K1.csv`. So sánh với `r1_L2_T.csv` cho 60 hộp trên 6 frame, 0 thêm, 0 xóa và 0 chỉnh theo ID, lớp, tọa độ, kích thước, hướng và cờ che khuất. Audit lỗi của người kiểm chưa có trên nhánh nhóm. Bản K1 là đầu vào chuyển Phong kiểm K2.
-
-### Chốt snapshot K2 của L2
-
-Vinh xác nhận Phong đã duyệt lượt K2. Đã xuất trạng thái đang lưu ở CVAT Task #39 thành `r1_L2_K2.csv`. Bản K2 gồm 60 hộp trên 6 frame và trùng K1 theo ID, lớp, tọa độ, kích thước, góc xoay và cờ che khuất.
-
-Đã kiểm 58 hộp có tâm trong phạm vi 50 m và ghi 65 cờ. Cờ cần được đối chiếu với dữ liệu và nhật ký lỗi đã xác nhận. Nhánh audit của nhóm hiện mới có tiêu đề. Chưa tính recall và precision chính thức.
-
-Chi phí sửa L2 theo công thức đề bài là 19,0 đơn vị so với 60 đơn vị vẽ lại, tương ứng giảm 68,3% chi phí quy ước. Đây là phép đo từ prelabel gốc đến bản được duyệt, theo ghép hộp của `scripts/prelabel.py cost`.
-
-### Mục tiêu vòng 2 của Vinh
-
-Ở K2, R_CENTER_SHIFT phát 48 cờ E7 trên 58 hộp trong phạm vi, tức 8,28 cờ trên 10 hộp. Đề xuất kiểm độ phủ điểm ở hai phía trước khi dùng trung vị XY. Mục tiêu tối đa 40 cờ trên cùng 58 hộp (6,90 cờ trên 10 hộp) và giữ khả năng phát hiện các ca E7 xác nhận trong audit. Trạng thái chờ duyệt. Các phép đo theo phạm vi hoặc dung sai mới sẽ được báo riêng.
-
-### Tệp QC đi kèm
-
-- [Cờ trên prelabel L2](flags_L2_r0.csv) được tạo lại từ `r0_L2.csv` với ID CVAT. Script trả 97 cờ trên 82 hộp.
-- [Cờ trên bản K2](flags_L2_r1_K2.csv) gồm 65 cờ trên 58 hộp trong phạm vi. Hai hộp ngoài 50 m nằm trong snapshot nhưng nằm ngoài phạm vi kiểm của script.
+[Bản K2 L2 vòng 1](snapshots/r1_L2_K2.csv) lưu 60 hộp, trùng T và K1. Phép ghép với 82 hộp gốc cho chi phí sửa 19,0 đơn vị so với 60 đơn vị vẽ lại, tiết kiệm 68,3%. Trên cùng 58 hộp trong phạm vi, số cờ E7 giảm từ 8,28 xuống 4,48 trên 10 hộp, đạt mục tiêu ≤6,90.
 
 ## Đối chiếu phản hồi của Quý và Phong
 
@@ -118,27 +110,8 @@ E7 dùng trung điểm phân vị 5%–95% theo trục dài/rộng của hộp, 
 
 [Bản tác giả L2 vòng 2](snapshots/r2_L2_T.csv) được chuẩn bị ngoại tuyến từ bản K2 Task #39, ảnh camera và LiDAR VF. Trong 60 hộp, 22 nằm ngoài 30 m. Đã bỏ hộp xe điện đỗ trống, xoay hộp 4395 theo phản hồi, chỉnh đáy 13 hộp và bổ sung 2 vật ở `s02f35`. Hộp scooter mới có 127 điểm LiDAR bên trong và hộp người đi bộ mới có 34 điểm. Kết quả có 39 hộp trong phạm vi trên đủ 6 frame. [Nhật ký chỉnh](review_changes_r2_L2_T.csv)
 
-Cổng QC tạo **20 cờ E7**. Cả 20 ID nằm trong nhóm cờ E7 được báo nhầm ở vòng 1. Trong [bảng kiểm đáy](ground_r2_L2_T.csv), 38 hộp có sai lệch đáy ≤0,20 m, riêng `s02f05/4395` thiếu dải điểm nền ở góc Side nên chưa đo được tin cậy. Đã ghi che khuất cho người đi bộ mới theo ảnh quan sát. Danh sách ID của 21 ca che khuất từ phản hồi vòng 1 còn cần bản xuất của người kiểm để đối chiếu.
+Cổng QC tạo **20 cờ E7**. Cả 20 ID nằm trong nhóm cờ E7 được báo nhầm ở vòng 1. Trong [bảng kiểm đáy](ground_r2_L2_T.csv), 38 hộp có sai lệch đáy ≤0,20 m, riêng `s02f05/4395` thiếu dải điểm nền ở góc Side nên chưa đo được tin cậy. Đã ghi che khuất cho người đi bộ mới theo ảnh quan sát. Danh sách 21 ID của vòng 1 chưa có bản xuất để đối chiếu. Số ca vòng 2 được ghi riêng theo phạm vi mới.
 
-Chạy profile v1 trên ba bản vòng 2 của L3 ở commit `0099110` được 49 hộp mỗi bản và lần lượt 12, 11, 11 cờ ở T, K1, K2. Đây là số vận hành QC. Nhánh audit hiện chưa đủ dữ liệu để tính recall và precision chính thức trên toàn nhóm.
+### Sau hai lượt ngoại tuyến
 
-[Cờ L2 vòng 2](flags_r2_L2_T.csv) · [Ghi chú kiểm chéo](ghi_chu_kiem_cheo_vinh.md) · [Nội dung slide 4](slide4_script_vinh.md). Các lượt K1/K2 cần bản xuất từ đúng người giữ task. Đã chạy 22 kiểm thử, gồm kiểm phạm vi 30 m, dung sai theo lớp và điều kiện hộp ma.
-
-## Đo phần có đủ dữ liệu thật từ các nhánh nhóm
-
-Đã dùng bản trước sửa T/K1 với audit đúng phần việc và đúng lượt trong lịch của Tiến tại `1da7f0c`. Vòng 1 dùng `v0`. Vòng 2 dùng `v1`.
-
-| Phạm vi đã chạy | Audit so được | Cờ duy nhất | Cờ khớp | Recall | Precision tối thiểu |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Vòng 1 · L3, L4 | 15 | 122 | 4 | 4/15 = 26,7% | 4/122 = 3,3% |
-| Vòng 2 · L3 | 2 | 23 | 0 | 0/2 = 0% | 0/23 = 0% |
-
-Nguồn là audit và snapshot L3 trên nhánh Quý tại `630819c`, cùng audit và snapshot L4 vòng 1 trên nhánh Phong tại `e3df6c7`. Tất cả 17 dòng audit trong phép đo nối được với ID của snapshot trước sửa. Các cờ ngoài audit cần đối chiếu thêm trước khi xem là cờ nhầm.
-
-- **R_DAY** khớp 3/3 ca đáy được ghi trong audit vòng 1. Trong 4 cờ của luật có 3 cờ khớp, precision tối thiểu 75%.
-- **R_CENTER_SHIFT** khớp một ca L4 `s04f05/4857` ở vòng 1. Vòng 2 bỏ sót `s03f15/3021`: audit xác nhận lệch tâm 0,340 m, còn phép đo bằng trung điểm phân vị trên điểm trong hộp cho 0,299 m, sát dưới ngưỡng 0,30 m.
-- **R_GROUND_GHOST v0** bỏ sót hộp ma `s03f35/3044` có 11 điểm vì yêu cầu ít nhất 12 điểm. Đơn A loại hộp này ở vòng 2 theo khoảng cách 41 m. Trường hợp E8 ở L3 vòng 2 cần ảnh camera vì script hiện chưa có luật đo che khuất.
-
-[Kết quả vòng 1](script_eval_r1_phan_du_lieu.json) · [Kết quả vòng 2](script_eval_r2_phan_du_lieu.json). Đây là kết quả trên phần đã có audit, chưa phải phép đo toàn nhóm.
-
-Đã xác minh hai bản L1 của Vinh trên nhánh Tiến tại `1da7f0c`: K1 vòng 1 có 8 hộp được chỉnh và K2 vòng 2 có 5 hộp chỉnh z. [Đối chiếu thay đổi L1](review_delta_L1_vinh.csv)
+Từ bản T, áp dụng 8 sửa đổi E8 của QC5 rồi rà lại các cụm LiDAR và ảnh camera, đề xuất thêm 9 sửa đổi E8. Số cờ E7 lần lượt là 20, 13 và 8 trên 39 hộp. Luật bỏ qua hộp che khuất nên mức giảm này không chứng minh tâm hộp đã chính xác hơn. Giữ nguyên hình học vì các cụm tập trung ở một mặt hoặc hai cạnh gần cảm biến. [Bằng chứng](review_delta_L2_r2_offline.csv) · [Cờ còn lại](flags_r2_L2_K2.csv) · [Trạng thái duyệt](snapshots/README.md).

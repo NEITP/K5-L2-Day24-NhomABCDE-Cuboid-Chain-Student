@@ -1,0 +1,18 @@
+frame,box_id,stage,field,before,after,points_in_box,evidence
+s02f05,4395,K2,occluded,0,1,56,"cam09 + cam05, car behind foreground vehicle and hedge, only roof visible"
+s02f05,4397,K2,occluded,0,1,77,"cam03 + cam01, white vehicle partly hidden behind 4391"
+s02f05,4461,K1,occluded,0,1,1080,QC013
+s02f15,4433,K1,occluded,0,1,703,QC014
+s02f15,4435,K2,occluded,0,1,205,"cam09, left rear quarter hidden by nearer silver car"
+s02f15,4436,K2,occluded,0,1,2354,"cam05, median railing and post across lower body"
+s02f15,4438,K1,occluded,0,1,307,QC016
+s02f15,4439,K2,occluded,0,1,480,"cam03 + cam01, nearer sedan hides left front and railing covers lower edge"
+s02f15,4440,K2,occluded,0,1,2089,"cam06, median railing covers wheels and lower doors"
+s02f15,4443,K2,occluded,0,1,73,"cam09 + cam05, distant car largely hidden behind the nearer queue"
+s02f15,4444,K2,occluded,0,1,30,"cam03 + cam01, foreground sedan blocks most of vehicle"
+s02f25,4417,K2,occluded,0,1,1829,"cam05, railing and wide post across lower body"
+s02f25,4418,K1,occluded,0,1,269,QC017
+s02f35,4379,K1,occluded,0,1,1449,QC018
+s02f35,4380,K1,occluded,0,1,1572,QC019
+s02f45,4408,K1,occluded,0,1,2084,QC022
+s02f55,4451,K1,occluded,0,1,997,QC023
