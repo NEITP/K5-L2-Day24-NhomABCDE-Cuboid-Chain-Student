@@ -2,7 +2,7 @@
 
 - **Mã nhóm:** NhomABCDE
 - **Lớp:** K5-L2
-- **Ngày thực hành:** `2026-12-10` (hoàn tất tổng hợp & kiểm tra `2026-12-11`)
+- **Ngày thực hành:** `2026-12-10` (hoàn tất tổng hợp, đồng bộ kiểm chứng trên `main`: `2026-12-11`)
 - **Nguồn dữ liệu:** `Data-VF.zip` (`sequence_01`–`sequence_05`, 60 frame LiDAR + 7 camera `cam01/03/05/06/07/08/09` mỗi sequence)
 - **Quy tắc chọn frame / SEED:** Chọn đều 6 frame cách nhau 10 bước (`f05, f15, f25, f35, f45, f55`) cho từng sequence `01..05` (30 frame không trùng, mỗi phần việc 1 sequence riêng).
 - **SHA256 danh sách frame (`session.py`):** `8ded3676e855b847001545205b205eb5ab9c10e0bdc6a369200ee16f19e12e29`
@@ -33,17 +33,18 @@
 | L3 | Quy | Khoa | Phong | 49 | 49 | **49** | Đủ 7/7 snapshot |
 | L4 | Phong | Tien | Khoa | 42 | 42 | **42** | Đủ 7/7 snapshot |
 | L5 | Khoa | Vinh | Tien | 46 | 46 | **46** | Đủ 7/7 snapshot |
-| **Tổng** | — | — | — | **218** | **218** | **218** | **35/35 tệp**, gồm 2 bản L2 chờ xác nhận |
+| **Tổng** | — | — | — | **218** | **218** | **218** | **35/35 tệp**, gồm 2 bản L2 chờ xác nhận CVAT |
 
-## 3. Khóa phiên bản v1, Nghiệm thu QC 5 & Tự kiểm `labkit`
+## 3. Khóa phiên bản v1, Nghiệm thu QC 5 & Tự kiểm `labkit` trên `main`
 
-- **Mốc merge `main` sau 5 nhánh (kèm PR #1 Phong & PR #2 Khoa):** `79dcf4f` (cập nhật tổng hợp hồ sơ ngay sau đó).
+- **Lịch sử hợp nhất trên `main`:** Đã merge đủ 5 nhánh thành viên cùng PR `#1` (`feat/audit-phong`), PR `#2` (`feat/qa-khoa`), PR `#3` (`feat/script-vinh`, mốc `b43a7fc`), sau đó đồng bộ hoàn chỉnh `audit_log_r1/r2.csv` (`58` & `13` dòng), `audit_report_r1/r2.json`, `script_eval_r1/r2.json`, `member_report_v0/v1.md`, `qc5.csv`/`qc5-frames.csv`/`decision.md`/`qc5.pdf`, `gold_report.md` và `present.pdf`.
 - **Tổng hợp nghiệm thu QC 5 (`ket-qua/decision.md` & `ket-qua/qc5.pdf`):**
-  - Mẫu cuboid `qc5.csv`: **64 hộp** (`≥ 60`, `minPart = 12`, `traps = 15`, `Truck/Bus = 8`), `0` lỗi nặng, `3/64 = 4,69%` lỗi chính (CI Wilson 95%: `1,6–12,9%`), `2` ca chờ phân xử `ĐX-03`.
+  - Mẫu cuboid `qc5.csv`: **64 hộp** (`≥ 60`, `minPart = 12`, `traps = 15`, `Truck/Bus = 8`), `0` lỗi nặng, `3/64 = 4,69%` lỗi chính (CI Wilson 95%: `1,6–12,9%`), `5` lỗi nhẹ `E8` (`L1: 2`, `L4: 3`), `2` ca chờ phân xử `ĐX-03`.
   - Quét frame `qc5-frames.csv`: **6/6 frame** (`≥ 1` frame/phần việc), **`0/6` frame có E5** (`0` E5 nặng).
-  - **Quyết định hiện tại** vẫn là **Hold**. Phong và Quý cần đối chiếu L2 trên CVAT, QA cần kiểm lại mẫu trên bản khóa và Coach cần phân xử ĐX-03.
+  - **Quyết định chính thức:** **`Hold`** — Phong và Quý cần đối chiếu xác nhận `r2_L2_K1/K2` trên CVAT Task `#39`, QA kiểm lại mẫu khóa `L2` và Coach phân xử `2` ca `ĐX-03`.
 - **Chi phí sửa pre-label & hiệu suất toàn nhóm:** `Kept=128`, `Edited=51`, `Deleted=222`, `Added=39` → `chi_phi_sua = 131,1` (tiết kiệm **39,9%**); hiệu suất **`153,88` cuboid/giờ** (`218` hộp / `85` phút).
-- **Kết quả kiểm tra cấu trúc trên nhánh bàn giao của Vinh**
-  - `python -m labkit --checkpoint round-1`: **PASS (`rc=0`)** — Đủ 100% cấu trúc mốc vòng 1.
-  - `python -m unittest discover tests`: **PASS 22/22 test (`rc=0`)**.
-  - `python -m labkit --checkpoint qc` và `python -m labkit --checkpoint submit` đều đạt `rc=0`. Labkit kiểm tra cấu trúc tệp. Việc phê duyệt của người kiểm được theo dõi riêng.
+- **Kết quả tự kiểm trên nhánh `main`:**
+  - `python -m labkit --checkpoint round-1`: **PASS (`rc=0`)**
+  - `python -m labkit --checkpoint qc`: **PASS (`rc=0`)**
+  - `python -m labkit --checkpoint submit`: **PASS (`rc=0`)**
+  - `python -m unittest discover tests`: **PASS `22/22` test (`rc=0`)**

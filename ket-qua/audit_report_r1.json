@@ -1,6 +1,11 @@
 {
   "loi_tac_gia": [
     {
+      "tac_gia": "Khoa",
+      "ma_loi": "E2",
+      "so_loi": 3
+    },
+    {
       "tac_gia": "Phong",
       "ma_loi": "E3",
       "so_loi": 6
@@ -28,12 +33,12 @@
     {
       "tac_gia": "Tien",
       "ma_loi": "E2",
-      "so_loi": 2
+      "so_loi": 6
     },
     {
       "tac_gia": "Tien",
       "ma_loi": "E3",
-      "so_loi": 1
+      "so_loi": 2
     },
     {
       "tac_gia": "Vinh",
@@ -98,9 +103,14 @@
       "so_loi": 3
     },
     {
+      "k1": "Tien",
+      "ma_loi": "E2",
+      "so_loi": 2
+    },
+    {
       "k1": "Vinh",
-      "ma_loi": "E3",
-      "so_loi": 1
+      "ma_loi": "E2",
+      "so_loi": 5
     }
   ]
 }

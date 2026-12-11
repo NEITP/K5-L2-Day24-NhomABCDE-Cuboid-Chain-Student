@@ -11,7 +11,7 @@
     "r2_L5_K1.csv",
     "r2_L5_T.csv"
   ],
-  "audit_so_duoc": 5,
+  "audit_so_duoc": 13,
   "audit_ngoai_mau": {},
   "co": 179,
   "khop": 0,
@@ -33,7 +33,7 @@
       "precision_toi_thieu": 0.0
     },
     "E8": {
-      "audit": 3,
+      "audit": 11,
       "co": 0,
       "khop": 0,
       "recall": 0.0,
