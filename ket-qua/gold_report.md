@@ -1,7 +1,7 @@
 # Báo cáo đối chiếu Gold ẩn (T8) · NhomABCDE
 
-- **Bộ snapshot v1 đối chiếu:** `ket-qua/snapshots/r2_L{1..5}_K2.csv` (cùng bộ khóa cho QC 5; trên `feat/hoso-tien` đã khóa `r2_L1_K2.csv` gồm **42 cuboid** trong `≤ 30,0 m`, trên `feat/guideline-quy` đã khóa `r2_L3_K2.csv` gồm **49 cuboid** trong `≤ 30,0 m`).
-- **Quy định trung thực dữ liệu:** Nhóm không sử dụng hay tự điền số Gold ngoài buổi. Các ô F1/TP/FP/FN bên dưới ghi đúng từ bảng chiếu của Coach tại T8; các số đo nội bộ (`r0 → r1 → r2`, sai số đáy LiDAR và chuyển tiếp lượt chuyền) tính trực tiếp từ bộ snapshot thật của nhóm.
+- **Bộ snapshot v1 đối chiếu:** `ket-qua/snapshots/r2_L{1..5}_K2.csv` (đã khóa trên `main`: `L1 = 42`, `L3 = 49`, `L4 = 42`, `L5 = 46` hộp `≤ 30,0 m`; `L2` đã có `r2_L2_T = 39` hộp, tổng nhóm **`218` hộp** trong `≤ 30,0 m`).
+- **Quy định trung thực dữ liệu:** Nhóm không dùng hay tự điền số Gold ngoài buổi. Các ô F1/TP/FP/FN theo lớp giữ nguyên trạng thái chờ bảng chiếu của Coach tại T8; toàn bộ số liệu chất lượng nội bộ, nhật ký audit (`43` dòng r1, `5` dòng r2), QC 5 (`64` hộp, `6` frame) và chuyển tiếp lượt chuyền dưới đây được tính từ dữ liệu thật của nhóm.
 
 ## 1. Kết quả đối chiếu Gold theo lớp (ghi từ bảng Coach chiếu ở T8)
 
@@ -14,29 +14,27 @@
 | Pedestrian | *(chờ bảng Coach)* | — | — | — | — | — | — |
 | **Tổng / F1 trọng số** | *(chờ bảng Coach)* | — | — | — | — | — | *(chờ bảng Coach)* |
 
-## 2. Chỉ số hình học & kiểm chứng LiDAR trên bộ v1 đã khóa (`L1`: 42 hộp `≤ 30 m`)
+## 2. Chỉ số hình học & kiểm chứng nội bộ toàn nhóm trên bản v1 (`218` hộp `≤ 30 m`)
 
-| Chỉ số | Đo nội bộ trên `r2_L1_K2.csv` (LiDAR VF) | Bảng Gold Coach chiếu | Ngưỡng đạt tối đa (Rubric) |
+| Chỉ số | Kết quả kiểm chứng nội bộ (`checks.py` + `QC 5`) | Bảng Gold Coach chiếu | Ngưỡng đạt tối đa (Rubric) |
 | --- | --- | --- | --- |
-| Số ca ngược đầu (`yaw > 90°`) | `0` ca cờ `R_YAW_ALIGN` (đối chiếu camera) | *(chờ bảng Coach)* | `0` ca (4đ) |
-| Sai số đáy trung bình / lớn nhất (m) | Max `0,139 m` (100% hộp `≤ 0,20 m` theo `ĐX-02`) | *(chờ bảng Coach)* | Trung bình `≤ 0,20 m` |
-| Vi phạm kích thước Bảng 4.3 (Đơn A) | `0/42` hộp (`0%`, đạt `±5%` & `±10%`) | *(chờ bảng Coach)* | Trung bình `≤ 15%` |
-| Số cặp ghép bị `E7` (`BEV-IoU ∈ [0,50; 0,70)`) | `22/42` cờ `R_CENTER_SHIFT` (do LiDAR thấy 1 mặt) | *(chờ bảng Coach)* | Càng thấp càng tốt |
+| Số ca ngược đầu (`yaw > 90°`) | `0` lỗi nặng trong mẫu `64` hộp QC 5; `0` cờ `R_YAW_ALIGN` trên v1 | *(chờ bảng Coach)* | `0` ca (4đ) |
+| Sai số đáy (m) | `L1`: max `0,139 m`; `L2_T`: `38/39` hộp `≤ 0,20 m`; `L3`: `0/49` lỗi `E2` | *(chờ bảng Coach)* | Trung bình `≤ 0,20 m` |
+| Sai số kích thước (Đơn A) | `L1`: `0/42`, `L3`: `0/49` vi phạm `±5%/±10%`; QC 5: `3/64` (`4,69%`) lỗi chính | *(chờ bảng Coach)* | Trung bình `≤ 15%` |
+| Bỏ sót vật `E5` (quét frame) | `0/6` frame có E5 xác minh (`0` E5 nặng `≤ 30 m`) | *(chờ bảng Coach)* | Không bỏ sót vật |
 
-## 3. Phân tích chuyển tiếp giữa các lượt trên phần việc `L1` (từ snapshot thật)
+## 3. Phân tích chuyển tiếp giữa các lượt (`T → K1 → K2`) từ audit & snapshot thật
 
-| Cặp lượt (L1) | Số hộp đầu → cuối | Số hộp được chỉnh sửa / tinh chỉnh | Ghi nhận chính từ dữ liệu |
-| --- | :---: | ---: | --- |
-| `r0 → r1_T` (Tác giả Tien) | `85 → 57` | Xóa `31`, thêm `3`, sửa `10` (`chi_phi_sua = 17,3`) | Loại hộp ma `E6`, đổi `s01f15 #13236` `Car → Truck`, sửa `10/10` lỗi đáy `E2 > 0,30 m` |
-| `r1_T → r1_K1` (K1 Vinh) | `57 → 57` | Chỉnh hình học `3` hộp + bật `occluded` `5` hộp | Siết `s01f35 #13196` (`l: 5,799→5,15 m`), nới `s01f55 #13232`, hạ đáy `#13237` |
-| `r1_K1 → r1_K2` (K2 Quy) | `57 → 57` | Tinh chỉnh đáy `5` hộp (`#13228, #13225, #13158, #13183, #13195`) | Kéo toàn bộ 57/57 hộp về sai số đáy `≤ 0,186 m` (`≤ 0,20 m`) |
-| `r1_K2 → r2_T` (Tác giả Tien · Đơn A) | `57 → 42` | Loại `15` hộp `> 30,0 m` (`26,3%`) | Đạt `0` hộp ngoài phạm vi Đơn A (`ĐX-04`) |
-| `r2_T → r2_K1 → r2_K2` (K1 Quy, K2 Vinh) | `42 → 42` | Bật `occluded` `6` hộp + tinh chỉnh đáy `5` hộp (`#13188, #13193, #13202, #13223, #13226`) | Kéo `max|bottom - ground|` xuống `0,139 m`, giảm cờ `R_CENTER_SHIFT` `27 → 22` |
+| Phạm vi / Cặp lượt | Số hộp đầu → cuối | Biến động & lỗi xác nhận từ dữ liệu thật |
+| --- | :---: | --- |
+| Toàn nhóm Vòng 1 (`r0 → r1_T → r1_K1 → r1_K2`) | `401 → 357 → 354 → 348` | `audit_log_r1.csv` ghi `43` lỗi (`100%` có bằng chứng): gồm `1` ca gây thêm từ `K1` (`nguon_loi=K1`), `11/144` lỗi lớn (`E1/E2/E6`) tại `L3+L4`. |
+| Toàn nhóm Vòng 2 (`r1_K2 → r2_T → r2_K2` · Đơn A) | `348 → 218` (`≤ 30 m`) | `audit_log_r2.csv` còn `5` lỗi (`0` gây thêm `K1`, `0/5` lỗi bị script cờ vì cổng QC đã chặn `E2/E6` ngay ở lượt `T`); lỗi/10 hộp `L3+L4` giảm `56,1%` (`1,250 → 0,549`). |
+| Riêng phần việc `L1` (`r0 → r1_T → r1_K2 → r2_K2`) | `85 → 57 → 57 → 42` | `r0 → r1_T`: xóa `31`, sửa `10`, thêm `3`; `K1/K2 r1`: siết `#13196`, `#13232`, hạ `6` đáy; `V2`: loại `15` hộp `> 30 m`, kéo `max|đáy|` xuống `0,139 m`. |
 
 *(Cột "Bắt thật / Gây thêm / Bỏ lọt" so với Gold sẽ cập nhật ngay khi Coach chiếu bảng `chuyen_tiep_theo_gold`.)*
 
 ## 4. Ba nhận xét có số liệu (theo yêu cầu T8)
 
-1. **Lỗi còn cần lưu ý sau v1:** Dù `r2_L1_K2.csv` (42 hộp) và `r2_L3_K2.csv` (49 hộp) đều đạt `0` cờ lỗi cứng (`E1/E2/E3/E6`) và `100%` hộp đạt sai số đáy `≤ 0,20 m` (L1 `max = 0,139 m`), nhóm vẫn ghi nhận `22/42` hộp L1 (`52,4%`) và `26/58` hộp L2 (`44,8%`) bị `R_CENTER_SHIFT` gắn cờ do điểm LiDAR chỉ phản xạ mặt gần cảm biến, cùng `3` ca ranh giới `Cyclist/Pedestrian` đang chờ phân xử (`ĐX-03`, gồm `s03f15 #3023`, `#3029` và `s01f25 #13185`). Đây là 2 nguồn dễ gây `E7` (`BEV-IoU ∈ [0,50; 0,70)`) hoặc `E4` khi đối chiếu Gold.
-2. **Thao tác kiểm dễ gây thêm lỗi (đúng → sai) & cách phòng tránh:** Hai thao tác rủi ro cao nhất quan sát được trong buổi là: (a) **dịch tâm hộp theo `R_CENTER_SHIFT` mà không nhìn camera/kích thước chuẩn** (trên L2, `48/48` cờ `R_CENTER_SHIFT` ban đầu được người kiểm xác nhận là cờ nhầm; nếu K1 tự ý dịch tâm vào cụm điểm 1 phía sẽ làm tụt `BEV-IoU` xuống `< 0,70`), và (b) **kéo riêng cạnh đáy thay vì nâng/hạ cả hộp ở view Side**, làm biến dạng chiều cao `h` vượt ngưỡng siết `±5%` của Đơn A. *Cách phòng:* luôn đối chiếu 2 biên thân xe + ảnh camera trước khi dịch tâm, và luôn kéo trong lòng hộp ở view Side để giữ nguyên `h`.
-3. **Bẫy đồng thuận sai từ pre-label (ai cũng giữ nguyên nhưng vẫn có nguy cơ sai):** Trên L1 có `42/57` hộp ở vòng 1 (`73,7%`) và `31/42` hộp ở vòng 2 (`73,8%`) được giữ nguyên từ `r0` PointPillars; trên L2 thậm chí cả 3 bản `r1_L2_T = r1_L2_K1 = r1_L2_K2` trùng nhau `60/60` hộp (`100%`) trong khi phản hồi sau đó vẫn phát hiện tới `2` ca `E5` nặng (`s02f35`: `21,3 m` và `27,6 m`), `1` ca `E1` ngược đầu (`s02f05 #4395`: `265° → 85°`) và `2` hộp ma/trống (`s02f15 #4466`, `#4449`). Điều này chứng minh **đồng thuận cao (IAA cao / không có dòng audit) chỉ đo mức giống nhau giữa các lượt, không đảm bảo độ đúng so với Gold** — bắt buộc phải có bước quét frame độc lập (QC 5) và soi camera kiểm đầu/đuôi ở lượt K2.
+1. **Lỗi còn cần lưu ý sau v1:** Trên mẫu nghiệm thu QC 5 gồm `64` hộp (`12–14` hộp/phần việc), nhóm đạt **`0/64` lỗi nặng** và **`0/6` frame có `E5`**, nhưng vẫn còn **`3/64` (`4,69%`, CI Wilson 95%: `1,6–12,9%`) lỗi chính**, `13/64` lỗi nhẹ `E8` (`occluded`) và **`2/64` ca chờ phân xử `ĐX-03`** (`s03f15 #3023`, `#3029`). Trong `audit_log_r2.csv`, `3/5` (`60%`) lỗi còn lọt sang K1/K2 là `E8` (`occluded`) và `1/5` là `E7` sát ngưỡng (`#3021` đo `0,299 m` ngay sát `0,30 m`) — cho thấy cổng QC LiDAR chặn rất tốt `E2/E6` (`0/5` lọt) nhưng **thuộc tính `occluded` (`E8`) và `E7` sát ngưỡng** vẫn phải kiểm bằng mắt + camera.
+2. **Thao tác kiểm dễ gây thêm lỗi (đúng → sai) & cách phòng tránh:** Nhật ký vòng 1 ghi nhận `1` ca lỗi do `K1` gây thêm (`nguon_loi = K1`) và vòng 2 đã kéo về `0` ca. Hai thao tác dễ biến hộp đúng thành sai nhất trong buổi là: (a) **dịch tâm hộp mù quáng theo cờ `R_CENTER_SHIFT`** (trên L2, `48/48` cờ `R_CENTER_SHIFT` ban đầu là cờ nhầm do LiDAR chỉ thấy mặt xe hướng cảm biến; trên `script_eval_r1`, `R_CENTER_SHIFT` phát `118` cờ nhưng chỉ khớp `1` lỗi audit), và (b) **kéo riêng cạnh đáy thay vì nâng/hạ nguyên khung ở góc Side**, làm méo chiều cao `h` vượt dung sai `±5%` của Đơn A. *Cách phòng:* luôn đối chiếu 2 biên xe + camera trước khi dịch tâm, chỉ kéo trong lòng hộp ở view Side và chạy `checks.py` trước mỗi lần chuyền tay.
+3. **Bẫy đồng thuận sai từ pre-label (ai cũng giữ nguyên nhưng vẫn có thể sai):** Toàn nhóm giữ nguyên `128/218` hộp (`58,7%`) từ pre-label `r0` (riêng L1 giữ `31/42 = 73,8%`; trên L2, cả 3 bản vòng 1 `r1_L2_T = r1_L2_K1 = r1_L2_K2` trùng nhau `60/60` hộp = `100%` nhưng phản hồi thực tế vẫn phát hiện `2` ca `E5` nặng ở `s02f35` tại `21,3 m` & `27,6 m`, `1` ca ngược đầu `E1` ở `s02f05 #4395` xoay `265° → 85°` và `2` hộp ma `#4466`, `#4449`). Kết quả này chứng minh **đồng thuận cao giữa 3 lượt không đồng nghĩa đúng với Gold** — bắt buộc duy trì bước quét frame độc lập (QC 5) và soát ảnh camera kiểm hướng đầu xe ở lượt K2.
