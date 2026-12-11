@@ -1,6 +1,6 @@
 # Báo cáo đối chiếu Gold ẩn (T8) · NhomABCDE
 
-- **Bộ snapshot v1 đối chiếu:** `ket-qua/snapshots/r2_L{1..5}_K2.csv` (đã khóa trên `main`: `L1 = 42`, `L3 = 49`, `L4 = 42`, `L5 = 46` hộp `≤ 30,0 m`; `L2` đã có `r2_L2_T = 39` hộp, tổng nhóm **`218` hộp** trong `≤ 30,0 m`).
+- **Bộ snapshot v1 đối chiếu:** `ket-qua/snapshots/r2_L{1..5}_K2.csv` (đã khóa trên `main`: `L1 = 42`, `L2 = 39` *(K1/K2 ngoại tuyến chờ xác nhận)*, `L3 = 49`, `L4 = 42`, `L5 = 46` hộp `≤ 30,0 m` — đủ **35/35** tệp snapshot, tổng **`218` hộp** trong `≤ 30,0 m`).
 - **Quy định trung thực dữ liệu:** Nhóm không dùng hay tự điền số Gold ngoài buổi. Các ô F1/TP/FP/FN theo lớp giữ nguyên trạng thái chờ bảng chiếu của Coach tại T8; toàn bộ số liệu chất lượng nội bộ, nhật ký audit (`43` dòng r1, `5` dòng r2), QC 5 (`64` hộp, `6` frame) và chuyển tiếp lượt chuyền dưới đây được tính từ dữ liệu thật của nhóm.
 
 ## 1. Kết quả đối chiếu Gold theo lớp (ghi từ bảng Coach chiếu ở T8)
